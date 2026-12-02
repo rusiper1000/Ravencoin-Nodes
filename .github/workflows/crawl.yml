@@ -2,8 +2,10 @@ name: Crawl Ravencoin Network
 
 on:
   schedule:
-    # UTC 기준 4시간마다 = 한국시간 01,05,09,13,17,21시
-    - cron: "0 */4 * * *"
+    # UTC 기준 매 짝수 시각 17분 = 한국시간 09:17, 11:17, 13:17 ...
+    # 정각(:00)은 GitHub 부하가 몰려 예약이 지연/누락되기 쉬워 :17로 비껴가고,
+    # 2시간마다 깨어나되 crawler.py가 직전 측정이 3시간 이내면 건너뛰어 실제 주기는 약 4시간입니다.
+    - cron: "17 */2 * * *"
   workflow_dispatch: {}   # Actions 탭에서 수동으로도 실행 가능
 
 permissions:
