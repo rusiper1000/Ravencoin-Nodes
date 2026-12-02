@@ -615,7 +615,36 @@ def get_recent_average(limit=HISTORY_AVG_WINDOW):
     return sum(recent) / len(recent)
 
 
+MIN_INTERVAL_HOURS = 3.0   # schedule 이벤트일 때 직전 측정이 이보다 최근이면 건너뜀
+
+
+def should_skip_scheduled_run():
+    """2시간마다 깨어나되, 직전 측정이 충분히 최근이면 예약 실행을 생략 (누락된 슬롯을 보완하면서 약 4시간 주기 유지)."""
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+        return False
+    if not os.path.exists(OUTPUT_JSON):
+        return False
+    try:
+        with open(OUTPUT_JSON, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        ts = data.get("generated_at")
+        if not ts:
+            return False
+        last = datetime.fromisoformat(ts)
+        if last.tzinfo is None:
+            last = last.replace(tzinfo=timezone.utc)
+        age_h = (datetime.now(timezone.utc) - last).total_seconds() / 3600
+    except Exception:
+        return False
+    if age_h < MIN_INTERVAL_HOURS:
+        print(f"[건너뜀] 직전 측정이 {age_h:.1f}시간 전이라 이번 예약 실행은 생략합니다 (기준 {MIN_INTERVAL_HOURS}시간).")
+        return True
+    return False
+
+
 def main():
+    if should_skip_scheduled_run():
+        return
     print("Ravencoin 네트워크 크롤링 시작...")
     reachable = crawl()  # ip -> {"subver":..., "height":...}
     print(f"총 도달 가능 노드: {len(reachable)}개")

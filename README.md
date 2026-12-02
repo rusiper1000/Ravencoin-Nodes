@@ -1,11 +1,11 @@
 # Raven Network Nodes
 
-ravennodes.com을 거치지 않고, 레이븐코인(Ravencoin) P2P 네트워크에 직접 접속해서
-측정한 국가별·ISP별·클라이언트 버전별 노드 분포와 네트워크 건강도를 보여주는
+ravennodes.com을 거치지 않고, 레이븐코인(Ravencoin) P2P 네트워크에 **직접 접속해서
+측정한** 국가별·ISP별·클라이언트 버전별 노드 분포와 네트워크 건강도를 보여주는
 실시간 대시보드입니다.
 
-- 라이브 사이트 (GitHub Pages): `https://rusiper1000.github.io/Ravencoin-Nodes/`
-- 라이브 사이트 (Vercel): `https://ravencoin-nodes.vercel.app/`
+- 라이브 사이트 (GitHub Pages): `https://[사용자이름].github.io/[저장소이름]/`
+- 라이브 사이트 (Vercel): `https://[프로젝트이름].vercel.app`
 
 ---
 
@@ -121,8 +121,16 @@ ravenweb/
 ## 5. 설정값 바꾸는 방법
 
 ### 크롤링 주기
-`.github/workflows/crawl.yml`의 `cron: "0 */4 * * *"`에서 `4`를 원하는 시간 간격으로.
-(UTC 기준이라 한국시간과 9시간 차이가 있다는 점 참고)
+`.github/workflows/crawl.yml`의 `cron: "17 */2 * * *"` (UTC 기준, 한국시간과 9시간 차이).
+GitHub의 예약 실행은 "정확한 시각 보장"이 아니라 best-effort라서, 특히 정각(:00) 부근에는
+지연되거나 아예 생성되지 않는 일이 있습니다. 그래서 두 가지로 대비합니다.
+
+- 정각을 피해 `:17`분에 실행
+- 2시간마다 깨어나되, `crawler.py`의 `MIN_INTERVAL_HOURS = 3.0` 보호 장치가 직전 측정이
+  3시간 이내면 예약 실행을 건너뜀 → 실제 측정 주기는 약 4시간이고, 한 번 누락돼도 2시간 뒤 보충됨
+  (수동 실행 `workflow_dispatch`는 항상 측정)
+
+그래도 부족하면 항상 켜진 PC의 Windows 작업 스케줄러로 `gh workflow run crawl.yml`을 호출하는 방법이 있습니다.
 
 ### 네트워크 건강도 판정 기준
 `crawler.py` 상단 근처:
