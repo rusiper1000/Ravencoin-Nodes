@@ -33,5 +33,6 @@ jobs:
           git diff --quiet --cached
           if ($LASTEXITCODE -ne 0) {
           git commit -m "chore: update node data $timestamp"
+          git pull --rebase origin main   # 크롤링 중 저장소가 바뀌었어도 푸시가 거절되지 않도록
           git push
           }
