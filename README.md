@@ -217,3 +217,15 @@ CONNECT_TIMEOUT = 20    # 개별 접속 타임아웃(초)
 - 세계지도: Al MacDonald (Wikimedia Commons), edited by Fritz Lekschas — CC BY-SA 3.0
 - 레이븐 로고: [Ravencoin-Marketing](https://github.com/underdarkskies/Ravencoin-Marketing) (커뮤니티 공용 자산)
 - Made by 타락천사 ([@rusiper1000](https://github.com/rusiper1000))
+
+---
+
+## 9. 라이선스와 저작자
+
+- 저작자: 타락천사 ([@rusiper1000](https://github.com/rusiper1000)) — 프로젝트 기획·설계·운영, 요구사항 정의, 결과 검토와 수정 지시.
+- 개발 방식: 코드 작성에 AI 어시스턴트(Anthropic Claude)의 도움을 받았습니다.
+- 라이선스: 이 저장소의 코드는 [MIT License](LICENSE)입니다 (`LICENSE` 파일 참고).
+- MIT 적용 범위 밖(각자의 라이선스/조건을 따름):
+  - 세계지도 이미지 — CC BY-SA 3.0 (위 8번 크레딧 참고)
+  - 레이븐코인 로고(`favicon.*`) — 레이븐코인 커뮤니티 자산
+  - 외부 라이브러리·서비스 (flag-icons, ip-api.com, GoatCounter)
