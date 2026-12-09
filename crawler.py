@@ -342,6 +342,51 @@ def crawl():
 
 # ── GeoIP (ip-api.com, 무료) ──────────────────────────────────────
 
+def load_previous_geo():
+    """직전 측정(latest.json)에 저장된 노드별 위치 정보를 불러온다 (위치 조회 실패 시 대체용, '알 수 없음'은 제외)."""
+    if not os.path.exists(OUTPUT_JSON):
+        return {}
+    try:
+        with open(OUTPUT_JSON, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return {}
+    prev = {}
+    for n in data.get("nodes", []):
+        ip = n.get("ip")
+        country = n.get("country")
+        if not ip or not country or country == "알 수 없음":
+            continue
+        prev[ip] = {
+            "country": country,
+            "countryCode": (n.get("country_code") or "").upper(),
+            "isp": n.get("isp") or "알 수 없음",
+            "lat": n.get("lat"),
+            "lon": n.get("lon"),
+        }
+    return prev
+
+
+def resolve_geo(ips):
+    """이미 위치를 아는 IP는 직전 결과를 재사용하고, 새 IP만 조회한다.
+    조회가 실패(요청 제한·네트워크 오류)해도 직전 값으로 대체하므로 화면 전체가 '알 수 없음'이 되지 않는다."""
+    prev = load_previous_geo()
+    need = [ip for ip in ips if ip not in prev]
+    fresh = geolocate(need) if need else {}
+    geo = {}
+    failed = 0
+    for ip in ips:
+        info = fresh.get(ip)
+        if info and info.get("country") != "알 수 없음":
+            geo[ip] = info
+        elif ip in prev:
+            geo[ip] = prev[ip]
+        else:
+            failed += 1
+    print(f"[위치] 재사용 {sum(1 for ip in ips if ip in prev)}개, 새로 조회 {len(need)}개, 위치 확인 실패 {failed}개")
+    return geo
+
+
 def geolocate(ips):
     results = {}
     ip_list = list(ips)
@@ -663,7 +708,7 @@ def main():
         else:
             print("재시도해도 나아지지 않아 최초 결과를 그대로 사용합니다.")
 
-    geo = geolocate(reachable.keys()) if reachable else {}
+    geo = resolve_geo(list(reachable.keys())) if reachable else {}
     health = compute_network_health(reachable)
     print(f"네트워크 상태: 기준 높이={health['reference_height']} 동기화={health['synced']} 지연={health['lagging']} 정지={health['stalled']} 알수없음={health['unknown']}")
 
