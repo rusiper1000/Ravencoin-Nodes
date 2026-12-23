@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-23T19:26:20.620058+00:00",
+  "generated_at": "2026-12-23T23:22:06.722063+00:00",
   "total_nodes": 88,
   "network_health": {
-    "reference_height": 4681345,
+    "reference_height": 4681583,
     "reference_version": "/Ravencoin:4.8.0/",
     "synced": 86,
     "lagging": 0,
@@ -83,15 +83,9 @@
       "code": "gb"
     },
     {
-      "name": "Russia",
-      "count": 1,
-      "pct": 1.14,
-      "code": "ru"
-    },
-    {
       "name": "Australia",
-      "count": 1,
-      "pct": 1.14,
+      "count": 2,
+      "pct": 2.27,
       "code": "au"
     },
     {
@@ -101,34 +95,22 @@
       "code": "lt"
     },
     {
-      "name": "Hong Kong",
+      "name": "Russia",
       "count": 1,
       "pct": 1.14,
-      "code": "hk"
-    },
-    {
-      "name": "Italy",
-      "count": 1,
-      "pct": 1.14,
-      "code": "it"
-    },
-    {
-      "name": "Czechia",
-      "count": 1,
-      "pct": 1.14,
-      "code": "cz"
-    },
-    {
-      "name": "Thailand",
-      "count": 1,
-      "pct": 1.14,
-      "code": "th"
+      "code": "ru"
     },
     {
       "name": "Argentina",
       "count": 1,
       "pct": 1.14,
       "code": "ar"
+    },
+    {
+      "name": "Italy",
+      "count": 1,
+      "pct": 1.14,
+      "code": "it"
     },
     {
       "name": "Spain",
@@ -141,6 +123,18 @@
       "count": 1,
       "pct": 1.14,
       "code": "at"
+    },
+    {
+      "name": "Czechia",
+      "count": 1,
+      "pct": 1.14,
+      "code": "cz"
+    },
+    {
+      "name": "Thailand",
+      "count": 1,
+      "pct": 1.14,
+      "code": "th"
     }
   ],
   "isps": [
@@ -185,12 +179,7 @@
       "pct": 2.27
     },
     {
-      "name": "Alibaba (US) Technology Co., Ltd.",
-      "count": 2,
-      "pct": 2.27
-    },
-    {
-      "name": "CenturyLink",
+      "name": "Charter Communications",
       "count": 2,
       "pct": 2.27
     },
@@ -200,7 +189,7 @@
       "pct": 2.27
     },
     {
-      "name": "Comcast Cable Communications, LLC",
+      "name": "CenturyLink",
       "count": 2,
       "pct": 2.27
     },
@@ -210,12 +199,17 @@
       "pct": 1.14
     },
     {
-      "name": "The Constant Company",
+      "name": "Telekomunikaciju vartai, UAB",
       "count": 1,
       "pct": 1.14
     },
     {
-      "name": "Vodafone",
+      "name": "SkyNet LLC",
+      "count": 1,
+      "pct": 1.14
+    },
+    {
+      "name": "Neth LLC",
       "count": 1,
       "pct": 1.14
     }
@@ -242,7 +236,7 @@
       "pct": 4.55
     },
     {
-      "name": "/Ravencoin:4.8.0(rvnx)/",
+      "name": "/Ravencoin:4.8.0(RG5MujXzxARjWChWdU2awbAQa9ZCH52yrh)/",
       "count": 1,
       "pct": 1.14
     },
@@ -252,12 +246,12 @@
       "pct": 1.14
     },
     {
-      "name": "/Ravencoin:4.8.0(RG5MujXzxARjWChWdU2awbAQa9ZCH52yrh)/",
+      "name": "/Ravencoin:4.8.0(RKLSodpq5mduby7dj6CwxQ81F8bBmWucAT)/",
       "count": 1,
       "pct": 1.14
     },
     {
-      "name": "/Ravencoin:4.8.0(RKLSodpq5mduby7dj6CwxQ81F8bBmWucAT)/",
+      "name": "/Ravencoin:4.8.0(rvnx)/",
       "count": 1,
       "pct": 1.14
     }
@@ -270,13 +264,13 @@
       "country_code": "nl",
       "isp": "DigitalOcean, LLC",
       "version": "/Ravencoin:4.3.2.1/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 52.352,
       "lon": 4.9392,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "107.172.135.48",
@@ -285,13 +279,13 @@
       "country_code": "us",
       "isp": "HostPapa",
       "version": "/Ravencoin:4.7.0/",
-      "height": 4681345,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 42.8864,
       "lon": -78.8784,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "109.123.233.94",
@@ -300,13 +294,13 @@
       "country_code": "sg",
       "isp": "Contabo Asia Private Limited",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 1.35208,
       "lon": 103.82,
       "age_label": "1일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 14
+      "checks": 15
     },
     {
       "ip": "109.205.181.171",
@@ -315,13 +309,13 @@
       "country_code": "fr",
       "isp": "Contabo GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681348,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 48.9742,
       "lon": 8.1851,
       "age_label": "43일 전 처음 발견",
-      "reachability_pct": 90.8,
-      "checks": 196
+      "reachability_pct": 90.9,
+      "checks": 197
     },
     {
       "ip": "110.78.164.25",
@@ -330,13 +324,13 @@
       "country_code": "th",
       "isp": "CAT-BB",
       "version": "/Ravencoin:4.8.0(RKLSodpq5mduby7dj6CwxQ81F8bBmWucAT)/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 18.1459,
       "lon": 100.141,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "112.187.100.42",
@@ -345,13 +339,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 35.1496,
       "lon": 126.9156,
       "age_label": "20일 전 처음 발견",
-      "reachability_pct": 86.9,
-      "checks": 130
+      "reachability_pct": 87.0,
+      "checks": 131
     },
     {
       "ip": "118.38.81.132",
@@ -360,13 +354,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681348,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 35.5335,
       "lon": 129.3173,
       "age_label": "3일 전 처음 발견",
-      "reachability_pct": 80.0,
-      "checks": 25
+      "reachability_pct": 80.8,
+      "checks": 26
     },
     {
       "ip": "122.36.126.132",
@@ -375,13 +369,28 @@
       "country_code": "kr",
       "isp": "LG POWERCOMM",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 37.3907,
       "lon": 126.9167,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 86.8,
-      "checks": 531
+      "checks": 532
+    },
+    {
+      "ip": "125.253.41.203",
+      "port": 8767,
+      "country": "Australia",
+      "country_code": "au",
+      "isp": "SUPERLOOP (AUSTRALIA) PTY LTD",
+      "version": "/Ravencoin:4.8.0/",
+      "height": 4681584,
+      "sync_status": "synced",
+      "lat": -37.8136,
+      "lon": 144.963,
+      "age_label": "99일 전 처음 발견",
+      "reachability_pct": 49.5,
+      "checks": 430
     },
     {
       "ip": "129.213.76.88",
@@ -390,13 +399,13 @@
       "country_code": "us",
       "isp": "Oracle Corporation",
       "version": "/Ravencoin:4.7.0/",
-      "height": 4681347,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 39.018,
       "lon": -77.539,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "139.59.130.42",
@@ -405,13 +414,13 @@
       "country_code": "de",
       "isp": "DIGITALOCEAN",
       "version": "/Ravencoin:4.3.2.1/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 50.1169,
       "lon": 8.6837,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 99.8,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "14.53.192.149",
@@ -420,13 +429,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681588,
       "sync_status": "synced",
       "lat": 37.4878,
       "lon": 127.4875,
       "age_label": "104일 전 처음 발견",
-      "reachability_pct": 67.5,
-      "checks": 456
+      "reachability_pct": 67.6,
+      "checks": 457
     },
     {
       "ip": "141.95.34.186",
@@ -435,13 +444,13 @@
       "country_code": "de",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 50.3986,
       "lon": 8.07958,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "142.93.153.10",
@@ -450,13 +459,13 @@
       "country_code": "ca",
       "isp": "DigitalOcean, LLC",
       "version": "/Ravencoin:4.3.2.1/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 43.709,
       "lon": -79.4057,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "143.198.227.50",
@@ -465,13 +474,13 @@
       "country_code": "us",
       "isp": "DigitalOcean, LLC",
       "version": "/Ravencoin:4.3.2.1/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 37.3931,
       "lon": -121.962,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "145.239.11.165",
@@ -480,13 +489,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 50.6924,
       "lon": 3.20113,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "146.59.253.219",
@@ -495,13 +504,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 50.9871,
       "lon": 2.12554,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "147.135.97.16",
@@ -510,13 +519,13 @@
       "country_code": "us",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 38.8809,
       "lon": -77.3008,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "149.28.102.74",
@@ -525,13 +534,13 @@
       "country_code": "us",
       "isp": "The Constant Company",
       "version": "/Ravencoin:4.6.1/",
-      "height": 4681340,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 25.8119,
       "lon": -80.2318,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "149.50.101.189",
@@ -540,13 +549,13 @@
       "country_code": "pl",
       "isp": "Cogent Communications",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681590,
       "sync_status": "synced",
       "lat": 52.2299,
       "lon": 21.0093,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.7,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "152.42.142.221",
@@ -555,13 +564,13 @@
       "country_code": "nl",
       "isp": "DigitalOcean, LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681342,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 52.352,
       "lon": 4.9392,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "152.53.127.98",
@@ -570,13 +579,13 @@
       "country_code": "de",
       "isp": "netcup GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 49.4527,
       "lon": 11.0783,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 99.8,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "152.53.82.88",
@@ -585,13 +594,13 @@
       "country_code": "us",
       "isp": "netcup GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 38.7493,
       "lon": -77.4918,
-      "age_label": "3일 전 처음 발견",
+      "age_label": "4일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 29
+      "checks": 30
     },
     {
       "ip": "159.195.65.196",
@@ -600,13 +609,13 @@
       "country_code": "de",
       "isp": "netcup GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 49.4527,
       "lon": 11.0783,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "161.97.93.60",
@@ -615,13 +624,13 @@
       "country_code": "fr",
       "isp": "Contabo GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 48.9742,
       "lon": 8.1851,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "162.19.139.183",
@@ -630,13 +639,13 @@
       "country_code": "de",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 50.3847,
       "lon": 8.0475,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "162.222.203.151",
@@ -645,13 +654,13 @@
       "country_code": "us",
       "isp": "IONOS SE",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 36.1716,
       "lon": -115.139,
       "age_label": "36일 전 처음 발견",
       "reachability_pct": 98.9,
-      "checks": 175
+      "checks": 176
     },
     {
       "ip": "162.55.88.217",
@@ -660,13 +669,13 @@
       "country_code": "de",
       "isp": "Hetzner Online GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 50.4777,
       "lon": 12.3649,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 99.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "165.232.147.4",
@@ -675,13 +684,13 @@
       "country_code": "us",
       "isp": "DigitalOcean, LLC",
       "version": "/Ravencoin:4.3.2.1/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 37.3931,
       "lon": -121.962,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 99.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "167.179.158.61",
@@ -690,13 +699,13 @@
       "country_code": "au",
       "isp": "Aussie Broadband",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": -33.5901,
       "lon": 151.1751,
       "age_label": "119일 전 처음 발견",
-      "reachability_pct": 91.1,
-      "checks": 531
+      "reachability_pct": 91.2,
+      "checks": 532
     },
     {
       "ip": "168.119.14.15",
@@ -705,13 +714,13 @@
       "country_code": "de",
       "isp": "Hetzner Online GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681348,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 50.4777,
       "lon": 12.3649,
-      "age_label": "12일 전 처음 발견",
+      "age_label": "13일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 83
+      "checks": 84
     },
     {
       "ip": "170.39.103.168",
@@ -720,13 +729,13 @@
       "country_code": "us",
       "isp": "VOLICO",
       "version": "/Ravencoin:4.6.1/",
-      "height": 4681348,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 26.2312,
       "lon": -80.1224,
-      "age_label": "22일 전 처음 발견",
+      "age_label": "23일 전 처음 발견",
       "reachability_pct": 97.8,
-      "checks": 137
+      "checks": 138
     },
     {
       "ip": "183.99.225.7",
@@ -735,13 +744,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 37.2072,
       "lon": 126.8168,
-      "age_label": "58일 전 처음 발견",
-      "reachability_pct": 83.5,
-      "checks": 255
+      "age_label": "59일 전 처음 발견",
+      "reachability_pct": 83.6,
+      "checks": 256
     },
     {
       "ip": "185.253.219.51",
@@ -750,13 +759,13 @@
       "country_code": "nl",
       "isp": "Neth LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 52.5378,
       "lon": 5.6966,
       "age_label": "37일 전 처음 발견",
       "reachability_pct": 95.5,
-      "checks": 176
+      "checks": 177
     },
     {
       "ip": "188.166.151.35",
@@ -765,13 +774,13 @@
       "country_code": "gb",
       "isp": "DigitalOcean, LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 51.5177,
       "lon": -0.6215,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.8,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "188.243.98.30",
@@ -780,13 +789,13 @@
       "country_code": "ru",
       "isp": "SkyNet LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 59.8983,
       "lon": 30.2618,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 90.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "194.163.166.46",
@@ -795,13 +804,13 @@
       "country_code": "fr",
       "isp": "Contabo GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 48.9742,
       "lon": 8.1851,
       "age_label": "118일 전 처음 발견",
       "reachability_pct": 85.4,
-      "checks": 527
+      "checks": 528
     },
     {
       "ip": "195.201.143.156",
@@ -810,13 +819,13 @@
       "country_code": "de",
       "isp": "Hetzner Online GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 49.4527,
       "lon": 11.0783,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "2.44.245.225",
@@ -825,13 +834,13 @@
       "country_code": "it",
       "isp": "VODAFONE",
       "version": "/Ravencoin:4.8.0(RG5MujXzxARjWChWdU2awbAQa9ZCH52yrh)/",
-      "height": 4681346,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 43.7355,
       "lon": 10.803,
       "age_label": "5일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 38
+      "checks": 39
     },
     {
       "ip": "200.50.168.94",
@@ -840,13 +849,13 @@
       "country_code": "ar",
       "isp": "Juan Alfredo Knoll",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": -34.6072,
       "lon": -59.0035,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 93.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "206.251.182.90",
@@ -855,13 +864,13 @@
       "country_code": "us",
       "isp": "Vexus Fiber",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681344,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 30.3586,
       "lon": -90.0561,
       "age_label": "55일 전 처음 발견",
       "reachability_pct": 98.4,
-      "checks": 243
+      "checks": 244
     },
     {
       "ip": "208.107.94.133",
@@ -870,13 +879,13 @@
       "country_code": "us",
       "isp": "Midcontinent Communications",
       "version": "/Ravencoin:4.3.2.1/",
-      "height": 4681348,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 46.8657,
       "lon": -96.7521,
       "age_label": "110일 전 처음 발견",
       "reachability_pct": 87.8,
-      "checks": 491
+      "checks": 492
     },
     {
       "ip": "208.72.58.214",
@@ -885,13 +894,13 @@
       "country_code": "us",
       "isp": "Swishmail",
       "version": "/Ravencoin:4.6.1/",
-      "height": 4681346,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 40.7365,
       "lon": -74.0055,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "213.21.195.116",
@@ -900,13 +909,13 @@
       "country_code": "at",
       "isp": "Versija SIA",
       "version": "/Ravencoin:4.6.1/",
-      "height": 4681347,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 48.2081,
       "lon": 16.3713,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "218.156.244.146",
@@ -915,13 +924,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 34.7566,
       "lon": 127.6626,
-      "age_label": "42일 전 처음 발견",
-      "reachability_pct": 77.4,
-      "checks": 195
+      "age_label": "43일 전 처음 발견",
+      "reachability_pct": 77.6,
+      "checks": 196
     },
     {
       "ip": "221.158.155.75",
@@ -930,28 +939,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681348,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 36.3419,
       "lon": 127.3886,
-      "age_label": "4시간 전 처음 발견",
+      "age_label": "8시간 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 3
-    },
-    {
-      "ip": "24.21.198.97",
-      "port": 8767,
-      "country": "United States",
-      "country_code": "us",
-      "isp": "Comcast Cable Communications, LLC",
-      "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
-      "sync_status": "synced",
-      "lat": 45.6911,
-      "lon": -122.585,
-      "age_label": "16일 전 처음 발견",
-      "reachability_pct": 63.8,
-      "checks": 105
+      "checks": 4
     },
     {
       "ip": "37.209.124.120",
@@ -960,13 +954,13 @@
       "country_code": "de",
       "isp": "Vodafone",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 48.767,
       "lon": 9.1827,
       "age_label": "119일 전 처음 발견",
-      "reachability_pct": 59.3,
-      "checks": 531
+      "reachability_pct": 59.4,
+      "checks": 532
     },
     {
       "ip": "38.143.56.146",
@@ -975,13 +969,28 @@
       "country_code": "ca",
       "isp": "Rica Web Services",
       "version": "/Ravencoin:4.7.0/",
-      "height": 4681340,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 45.5075,
       "lon": -73.5887,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 94.5,
-      "checks": 531
+      "checks": 532
+    },
+    {
+      "ip": "47.132.227.237",
+      "port": 8767,
+      "country": "United States",
+      "country_code": "us",
+      "isp": "Charter Communications",
+      "version": "/Ravencoin:4.8.0/",
+      "height": 4681583,
+      "sync_status": "synced",
+      "lat": 37.9834,
+      "lon": -75.8457,
+      "age_label": "9일 전 처음 발견",
+      "reachability_pct": 52.4,
+      "checks": 63
     },
     {
       "ip": "47.156.54.189",
@@ -990,13 +999,13 @@
       "country_code": "us",
       "isp": "Frontier Communications Solutions",
       "version": "/Ravencoin:4.6.1/",
-      "height": 4681342,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 33.7908,
       "lon": -116.9801,
       "age_label": "31일 전 처음 발견",
-      "reachability_pct": 98.7,
-      "checks": 159
+      "reachability_pct": 98.8,
+      "checks": 160
     },
     {
       "ip": "47.241.254.65",
@@ -1005,28 +1014,13 @@
       "country_code": "sg",
       "isp": "Alibaba Cloud LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 1.35208,
       "lon": 103.82,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.6,
-      "checks": 531
-    },
-    {
-      "ip": "47.56.87.3",
-      "port": 8767,
-      "country": "Hong Kong",
-      "country_code": "hk",
-      "isp": "Alibaba (US) Technology Co., Ltd.",
-      "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
-      "sync_status": "synced",
-      "lat": 22.3193,
-      "lon": 114.169,
-      "age_label": "118일 전 처음 발견",
-      "reachability_pct": 26.0,
-      "checks": 524
+      "checks": 532
     },
     {
       "ip": "47.7.68.11",
@@ -1035,13 +1029,13 @@
       "country_code": "us",
       "isp": "Charter Communications",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 30.4856,
       "lon": -90.0977,
       "age_label": "55일 전 처음 발견",
       "reachability_pct": 98.4,
-      "checks": 243
+      "checks": 244
     },
     {
       "ip": "5.189.186.225",
@@ -1050,13 +1044,13 @@
       "country_code": "fr",
       "isp": "Contabo GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 48.9742,
       "lon": 8.1851,
-      "age_label": "104일 전 처음 발견",
+      "age_label": "105일 전 처음 발견",
       "reachability_pct": 85.8,
-      "checks": 457
+      "checks": 458
     },
     {
       "ip": "5.196.79.95",
@@ -1065,13 +1059,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 50.6924,
       "lon": 3.20113,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.178.209.252",
@@ -1080,13 +1074,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 48.5734,
       "lon": 7.75211,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.178.97.131",
@@ -1095,13 +1089,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 50.9871,
       "lon": 2.12554,
       "age_label": "111일 전 처음 발견",
       "reachability_pct": 94.9,
-      "checks": 494
+      "checks": 495
     },
     {
       "ip": "51.210.114.238",
@@ -1110,13 +1104,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 50.9871,
       "lon": 2.12554,
       "age_label": "41일 전 처음 발견",
       "reachability_pct": 92.1,
-      "checks": 190
+      "checks": 191
     },
     {
       "ip": "51.210.219.138",
@@ -1125,13 +1119,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 50.9871,
       "lon": 2.12554,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.254.47.118",
@@ -1140,13 +1134,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681348,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 50.6924,
       "lon": 3.20113,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.75.52.32",
@@ -1155,13 +1149,13 @@
       "country_code": "pl",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681590,
       "sync_status": "synced",
       "lat": 52.2633,
       "lon": 21.0283,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.77.53.158",
@@ -1170,13 +1164,13 @@
       "country_code": "pl",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 52.2299,
       "lon": 21.0093,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.79.161.39",
@@ -1185,13 +1179,13 @@
       "country_code": "sg",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 1.27994,
       "lon": 103.849,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 94.9,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "51.89.99.172",
@@ -1200,13 +1194,13 @@
       "country_code": "gb",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681590,
       "sync_status": "synced",
       "lat": 51.5081,
       "lon": -0.1278,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "54.177.12.37",
@@ -1215,13 +1209,13 @@
       "country_code": "us",
       "isp": "Amazon.com, Inc.",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 37.33939,
       "lon": -121.89496,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "54.39.156.234",
@@ -1230,13 +1224,13 @@
       "country_code": "ca",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 46.8127,
       "lon": -71.2226,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "57.129.76.144",
@@ -1245,13 +1239,13 @@
       "country_code": "de",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 50.1162,
       "lon": 8.6693,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.7,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "59.5.210.203",
@@ -1260,13 +1254,13 @@
       "country_code": "kr",
       "isp": "Korea Telecom",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 37.6576,
       "lon": 127.072,
       "age_label": "50일 전 처음 발견",
       "reachability_pct": 96.4,
-      "checks": 223
+      "checks": 224
     },
     {
       "ip": "65.108.15.35",
@@ -1281,7 +1275,7 @@
       "lon": 24.9347,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 96.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "65.108.72.71",
@@ -1290,13 +1284,13 @@
       "country_code": "fi",
       "isp": "Hetzner Online GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681348,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 60.1719,
       "lon": 24.9347,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 93.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "71.38.174.18",
@@ -1305,13 +1299,13 @@
       "country_code": "us",
       "isp": "CenturyLink",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681590,
       "sync_status": "synced",
       "lat": 35.9854,
       "lon": -115.1193,
-      "age_label": "110일 전 처음 발견",
-      "reachability_pct": 58.7,
-      "checks": 492
+      "age_label": "111일 전 처음 발견",
+      "reachability_pct": 58.8,
+      "checks": 493
     },
     {
       "ip": "75.119.144.55",
@@ -1320,13 +1314,13 @@
       "country_code": "fr",
       "isp": "BroadbandONE",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 48.9742,
       "lon": 8.1851,
-      "age_label": "50일 전 처음 발견",
+      "age_label": "51일 전 처음 발견",
       "reachability_pct": 99.1,
-      "checks": 224
+      "checks": 225
     },
     {
       "ip": "76.24.228.41",
@@ -1335,13 +1329,13 @@
       "country_code": "us",
       "isp": "Comcast Cable Communications, LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 42.366,
       "lon": -71.2271,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 71.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "77.79.51.207",
@@ -1350,13 +1344,13 @@
       "country_code": "lt",
       "isp": "Telekomunikaciju vartai, UAB",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681582,
       "sync_status": "synced",
       "lat": 55.8205,
       "lon": 23.5358,
       "age_label": "41일 전 처음 발견",
       "reachability_pct": 98.4,
-      "checks": 191
+      "checks": 192
     },
     {
       "ip": "78.80.178.9",
@@ -1365,13 +1359,13 @@
       "country_code": "cz",
       "isp": "T-Mobile Czech Republic",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 50.0687,
       "lon": 14.3947,
       "age_label": "112일 전 처음 발견",
       "reachability_pct": 77.4,
-      "checks": 499
+      "checks": 500
     },
     {
       "ip": "79.137.67.110",
@@ -1380,13 +1374,13 @@
       "country_code": "fr",
       "isp": "OVH SAS",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 50.6924,
       "lon": 3.20113,
       "age_label": "119일 전 처음 발견",
-      "reachability_pct": 80.2,
-      "checks": 531
+      "reachability_pct": 80.3,
+      "checks": 532
     },
     {
       "ip": "8.214.93.58",
@@ -1395,13 +1389,13 @@
       "country_code": "sg",
       "isp": "Alibaba (US) Technology Co., Ltd.",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681590,
       "sync_status": "synced",
       "lat": 1.35208,
       "lon": 103.82,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "84.46.246.2",
@@ -1410,13 +1404,13 @@
       "country_code": "fr",
       "isp": "Contabo GmbH",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681345,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 48.9742,
       "lon": 8.1851,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.4,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "85.215.252.249",
@@ -1425,13 +1419,13 @@
       "country_code": "de",
       "isp": "IONOS SE",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 52.5234,
       "lon": 13.3224,
       "age_label": "16일 전 처음 발견",
-      "reachability_pct": 91.3,
-      "checks": 104
+      "reachability_pct": 91.4,
+      "checks": 105
     },
     {
       "ip": "88.99.70.159",
@@ -1440,13 +1434,13 @@
       "country_code": "de",
       "isp": "Hetzner Online GmbH",
       "version": "/Ravencoin:4.8.0(rvnx)/",
-      "height": 4681340,
+      "height": 4681588,
       "sync_status": "synced",
       "lat": 50.4777,
       "lon": 12.3649,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.2,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "9.195.14.84",
@@ -1455,13 +1449,13 @@
       "country_code": "us",
       "isp": "Brightspeed",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 43.8438,
       "lon": -88.8322,
-      "age_label": "9일 전 처음 발견",
+      "age_label": "10일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 65
+      "checks": 66
     },
     {
       "ip": "91.117.177.234",
@@ -1470,13 +1464,13 @@
       "country_code": "es",
       "isp": "R Cable y Telecomunicaciones Galicia S.A.",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681347,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 43.5381,
       "lon": -5.6604,
       "age_label": "58일 전 처음 발견",
-      "reachability_pct": 37.3,
-      "checks": 252
+      "reachability_pct": 37.5,
+      "checks": 253
     },
     {
       "ip": "91.219.63.20",
@@ -1485,13 +1479,13 @@
       "country_code": "nl",
       "isp": "Serverius Holding B.V.",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 52.3676,
       "lon": 4.90414,
-      "age_label": "29일 전 처음 발견",
+      "age_label": "30일 전 처음 발견",
       "reachability_pct": 98.7,
-      "checks": 156
+      "checks": 157
     },
     {
       "ip": "92.154.36.27",
@@ -1500,13 +1494,13 @@
       "country_code": "fr",
       "isp": "Orange",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681341,
+      "height": 4681583,
       "sync_status": "synced",
       "lat": 48.8848,
       "lon": 2.26851,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 97.6,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "97.118.160.117",
@@ -1515,13 +1509,13 @@
       "country_code": "us",
       "isp": "CenturyLink",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 39.7845,
       "lon": -104.9642,
       "age_label": "3일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 28
+      "checks": 29
     },
     {
       "ip": "98.94.236.125",
@@ -1530,13 +1524,13 @@
       "country_code": "us",
       "isp": "Amazon.com, Inc.",
       "version": "/Ravencoin:4.7.0/",
-      "height": 4681340,
+      "height": 4681581,
       "sync_status": "synced",
       "lat": 39.04372,
       "lon": -77.48749,
       "age_label": "119일 전 처음 발견",
       "reachability_pct": 100.0,
-      "checks": 531
+      "checks": 532
     },
     {
       "ip": "99.186.84.240",
@@ -1545,13 +1539,13 @@
       "country_code": "us",
       "isp": "AT&T Enterprises, LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681346,
+      "height": 4681585,
       "sync_status": "synced",
       "lat": 42.3975,
       "lon": -83.3733,
       "age_label": "76일 전 처음 발견",
-      "reachability_pct": 90.6,
-      "checks": 331
+      "reachability_pct": 90.7,
+      "checks": 332
     },
     {
       "ip": "99.40.228.75",
@@ -1560,13 +1554,13 @@
       "country_code": "us",
       "isp": "AT&T Enterprises, LLC",
       "version": "/Ravencoin:4.8.0/",
-      "height": 4681340,
+      "height": 4681587,
       "sync_status": "synced",
       "lat": 29.6285,
       "lon": -98.437,
       "age_label": "58일 전 처음 발견",
-      "reachability_pct": 83.8,
-      "checks": 253
+      "reachability_pct": 83.9,
+      "checks": 254
     },
     {
       "ip": "99.56.151.125",
@@ -1580,8 +1574,8 @@
       "lat": 32.9379,
       "lon": -96.8384,
       "age_label": "116일 전 처음 발견",
-      "reachability_pct": 25.6,
-      "checks": 520
+      "reachability_pct": 25.7,
+      "checks": 521
     }
   ]
 }
