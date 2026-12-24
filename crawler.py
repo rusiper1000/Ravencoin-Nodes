@@ -21,6 +21,7 @@ import random
 import json
 import urllib.request
 import urllib.error
+import base64
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
@@ -731,6 +732,162 @@ def update_patch_history(summary, generated_at: str):
         json.dump(history, f, ensure_ascii=False, indent=1)
 
 
+# ── 체인 정합성 (운영자 풀노드 RPC) ─────────────────────────────────
+# 크롤러가 도는 PC의 풀노드(raven-qt/ravend)에 로컬 RPC로 "조회 명령만" 보낸다.
+# 인증은 노드가 만드는 쿠키 파일을 읽어서 하므로 비밀번호를 저장소/코드에 두지 않는다.
+# 노드 설정: %APPDATA%\Raven\raven.conf 에 server=1 (RPC는 기본적으로 이 PC에서만 접속됨)
+RPC_URL = os.environ.get("RAVEN_RPC_URL", "http://127.0.0.1:8766")
+RPC_TIMEOUT = 15
+CHAIN_RECENT_WINDOW = 1000   # "최근 가지"로 볼 블록 수
+INCIDENT_HEIGHT = 4487776    # 2026-08-07 첫 위조 블록 높이 (이 높이 직전이 마지막 정상 블록)
+# 기준 해시: 운영자 풀노드(v4.8.0)의 getblockhash 값. 외부 탐색기 대조는 미완료이므로 화면에도 출처를 밝힌다.
+CHECKPOINTS = {
+    4487775: "000000000002d64509e06e76ddbbe418c725291687ec62b41ecfc40386a091fd",
+    4487776: "0000000000042bb50281ebb2f68d3f9143980b041178849015d95b067d52a841",
+}
+
+
+class RpcError(Exception):
+    def __init__(self, code, detail=""):
+        super().__init__(f"{code}: {detail}" if detail else code)
+        self.code = code
+
+
+def _rpc_credentials():
+    user, pw = os.environ.get("RAVEN_RPC_USER"), os.environ.get("RAVEN_RPC_PASS")
+    if user and pw:
+        return user, pw
+    cookie = os.environ.get("RAVEN_RPC_COOKIE")
+    if not cookie:
+        base = os.environ.get("RAVEN_DATADIR") or os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Raven")
+        cookie = os.path.join(base, ".cookie")
+    try:
+        with open(cookie, "r", encoding="utf-8") as f:
+            raw = f.read().strip()
+    except OSError:
+        raise RpcError("no_cookie", "노드의 .cookie 파일을 읽지 못했습니다 (server=1 설정 후 노드 재시작 필요)")
+    if ":" not in raw:
+        raise RpcError("bad_cookie")
+    user, pw = raw.split(":", 1)
+    return user, pw
+
+
+_rpc_opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # 로컬 접속이므로 시스템 프록시 무시
+
+
+def rpc_call(method, params=None, creds=None):
+    user, pw = creds or _rpc_credentials()
+    body = json.dumps({"jsonrpc": "1.0", "id": "crawler", "method": method, "params": params or []}).encode()
+    req = urllib.request.Request(RPC_URL, data=body, headers={
+        "Content-Type": "application/json",
+        "Authorization": "Basic " + base64.b64encode(f"{user}:{pw}".encode()).decode(),
+    })
+    try:
+        with _rpc_opener.open(req, timeout=RPC_TIMEOUT) as r:
+            payload = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            raise RpcError("auth_failed", f"HTTP {e.code}")
+        # JSON-RPC 오류는 HTTP 500 + 본문으로 오는 경우가 있음
+        try:
+            payload = json.loads(e.read().decode("utf-8"))
+        except Exception:
+            raise RpcError("http_error", f"HTTP {e.code}")
+    except (urllib.error.URLError, socket.timeout, ConnectionError, OSError) as e:
+        raise RpcError("unreachable", type(e).__name__)
+    except ValueError:
+        raise RpcError("bad_response")
+    if payload.get("error"):
+        raise RpcError("rpc_error", str(payload["error"].get("message", ""))[:80])
+    return payload.get("result")
+
+
+def summarize_chaintips(tips, best_height):
+    """getchaintips 결과를 요약한다. 개별 해시는 싣지 않고 개수만 센다."""
+    counts = Counter(t.get("status", "unknown") for t in tips)
+    crossing = sum(1 for t in tips if t.get("status") != "active"
+                   and t["height"] - t.get("branchlen", 0) < INCIDENT_HEIGHT <= t["height"])
+    recent = [t for t in tips if t.get("status") != "active"
+              and t["height"] >= best_height - CHAIN_RECENT_WINDOW and t.get("branchlen", 0) >= 2]
+    return {
+        "total_tips": len(tips),
+        "active": counts.get("active", 0),
+        "invalid": counts.get("invalid", 0),
+        "valid_fork": counts.get("valid-fork", 0),
+        "valid_headers": counts.get("valid-headers", 0),
+        "crossing_incident": crossing,                 # 8월 사고 지점을 가로지르는 대체 가지 수
+        "recent_deep_forks": len(recent),              # 최근 N블록 안의 2블록 이상 가지 수
+        "recent_window": CHAIN_RECENT_WINDOW,
+        "longest_branch": max([t.get("branchlen", 0) for t in tips if t.get("status") != "active"] or [0]),
+    }
+
+
+def collect_chain_status():
+    """풀노드에서 체인 상태를 읽어 dict로 돌려준다. 실패하면 RpcError."""
+    creds = _rpc_credentials()
+    info = rpc_call("getblockchaininfo", creds=creds)
+    if info.get("chain") != "main":
+        raise RpcError("wrong_chain", str(info.get("chain")))
+    net = rpc_call("getnetworkinfo", creds=creds)
+    best_hash = info["bestblockhash"]
+    header = rpc_call("getblockheader", [best_hash], creds=creds)
+    tips = rpc_call("getchaintips", creds=creds)
+
+    cps = {}
+    for h, expected in CHECKPOINTS.items():
+        try:
+            actual = rpc_call("getblockhash", [h], creds=creds)
+        except RpcError:
+            actual = None
+        cps[str(h)] = {"expected": expected, "actual": actual, "match": (actual == expected) if actual else None}
+
+    forks = (info.get("bip9_softforks") or {})
+    tf = forks.get("transfer_overflow") or {}
+    progress = float(info.get("verificationprogress") or 0)
+    blocks, headers = int(info["blocks"]), int(info["headers"])
+    return {
+        "ok": True,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "height": blocks,
+        "headers": headers,
+        "sync_pct": round(progress * 100, 3),
+        "synced": bool(blocks >= headers - 2 and progress > 0.9999),
+        "best_hash": best_hash,
+        "tip_time": datetime.fromtimestamp(int(header["time"]), tz=timezone.utc).isoformat(),
+        "difficulty": info.get("difficulty"),
+        "pruned": bool(info.get("pruned")),
+        "node_version": str(net.get("subversion", ""))[:SUBVER_MAX_LEN],
+        "connections": net.get("connections"),
+        "checkpoints": cps,
+        "chain_tips": summarize_chaintips(tips, blocks),
+        "transfer_overflow": {"status": tf.get("status"), "since": tf.get("since")} if tf else None,
+        "reference_note": "reference hashes come from the operator's own v4.8.0 full node",
+    }
+
+
+def build_chain_status(previous):
+    """수집에 성공하면 새 값, 실패하면 오류 사유와 '마지막 정상값'을 함께 돌려준다 (0이나 빈 값으로 덮어쓰지 않음)."""
+    try:
+        status = collect_chain_status()
+        print(f"[체인] 높이 {status['height']} 동기화 {status['sync_pct']}% 체크포인트 "
+              f"{[v['match'] for v in status['checkpoints'].values()]} 가지 {status['chain_tips']}")
+        return status
+    except Exception as e:
+        code = e.code if isinstance(e, RpcError) else type(e).__name__
+        print(f"[체인] 풀노드 RPC 확인 불가: {e}")
+        prev = previous if isinstance(previous, dict) else {}
+        last_ok = prev if prev.get("ok") else prev.get("last_ok")
+        return {"ok": False, "checked_at": datetime.now(timezone.utc).isoformat(), "error": code, "last_ok": last_ok}
+
+
+def load_previous_chain_status():
+    try:
+        with open(OUTPUT_JSON, "r", encoding="utf-8") as f:
+            return json.load(f).get("chain_status")
+    except Exception:
+        return None
+
+
 RETRY_THRESHOLD_RATIO = 0.5   # 최근 평균의 이 비율보다 낮으면 "비정상적으로 낮다"고 판단해 재시도
 RETRY_DELAY_SECONDS = 180     # 재시도 전 대기 시간 (일시적 회선 문제가 풀릴 시간을 줌)
 HISTORY_AVG_WINDOW = 10       # 최근 몇 회 측정의 평균을 기준선으로 삼을지
@@ -857,6 +1014,8 @@ def main():
         print(f"[경고] 패치 현황 집계 실패: {type(e).__name__}: {e}")
         patch_summary = None
 
+    chain_status = build_chain_status(load_previous_chain_status())
+
     result = {
         "generated_at": generated_at,
         "total_nodes": len(reachable),   # 전체 도달 가능 노드 수 (기존 지표, 변경 없음)
@@ -865,6 +1024,7 @@ def main():
         "isps": top_list(isp_counter, 15),
         "versions": top_list(version_counter, 15),
         "patch_summary": patch_summary,   # 신규: 패치 상태 집계 (IP 없음)
+        "chain_status": chain_status,     # 신규: 운영자 풀노드 기준 체인 상태 (단일 관측점, IP 없음)
         "nodes": node_list,   # 개별 노드 검색용 (IP로 내 노드가 잡혔는지 확인 가능)
     }
 
