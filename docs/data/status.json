@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-24T14:33:49.502136+00:00",
+  "site": "https://rusiper1000.github.io/Ravencoin-Nodes/",
+  "nodes": {
+    "reachable": 84,
+    "countries": 19
+  },
+  "patch": {
+    "rules_version": 1,
+    "observed": 84,
+    "patched": 68,
+    "partial": 0,
+    "outdated": 16,
+    "test": 0,
+    "unknown": 0,
+    "patched_pct": 81.0,
+    "patched_means": "client version >= 4.8.0 (fixes the Aug 2026 KAWPOW header and asset-transfer overflow bugs)"
+  },
+  "chain": {
+    "ok": true,
+    "as_of": "2026-12-24T14:33:50.741806+00:00",
+    "height": 4682504,
+    "synced": true,
+    "checkpoints_match": true,
+    "invalid_branches": 0,
+    "branches_crossing_incident": 0,
+    "vantage": "one operator-run v4.8.0 full node"
+  },
+  "mining": {
+    "ok": true,
+    "as_of": "2026-12-24T14:33:57.731714+00:00",
+    "window_blocks": 1440,
+    "top1_share_pct": 55.21,
+    "top3_share_pct": 69.58,
+    "nakamoto_coefficient_by_address": 1,
+    "top1_over_50pct": true,
+    "net_hashrate_ghs_24h_estimate": 359.9,
+    "basis": "coinbase payout address; a lower bound on concentration. Pool share is not the same as hash control."
+  },
+  "limits": [
+    "nodes: reachable nodes found by this project's own P2P crawl; not the true total number of nodes.",
+    "patch: based on the user-agent strings nodes report about themselves, which operators can change.",
+    "chain: what one operator-run full node sees; it does not vouch for the whole network.",
+    "mining: block producers identified by payout address over the stated window."
+  ]
+}
