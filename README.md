@@ -1,5 +1,7 @@
 # Raven Network Nodes
 
+> English summary: [README.en.md](README.en.md)
+
 ravennodes.com을 거치지 않고, 레이븐코인(Ravencoin) P2P 네트워크에 **직접 접속해서
 측정한** 국가별·ISP별·클라이언트 버전별 노드 분포와 네트워크 건강도를 보여주는
 실시간 대시보드입니다.
@@ -186,6 +188,17 @@ CONNECT_TIMEOUT = 20    # 개별 접속 타임아웃(초)
 ```
 `sync_status`는 `"synced"` / `"lagging"` / `"stalled"` / `"unknown"` 중 하나입니다.
 
+### `status.json` — 거래소·채굴자·개발자용 작은 요약 (약 1.5KB)
+노드 수, 패치율, 체인 정합성, 채굴 집중도만 담았습니다. 개별 노드 IP와 채굴 주소는 없습니다.
+`schema_version`(현재 1)은 필드가 바뀔 때 올라가고, 각 수치의 한계는 파일 안 `limits`에 적혀 있습니다.
+`chain`·`mining`의 `ok`가 `false`이면 이번 측정은 실패했고 `as_of` 시점의 마지막 성공 값입니다.
+```jsonc
+{"schema_version": 1, "generated_at": "…", "nodes": {"reachable": 85, "countries": 18},
+ "patch": {"observed": 85, "patched": 68, "patched_pct": 80.0},
+ "chain": {"ok": true, "height": 4682421, "synced": true, "checkpoints_match": true},
+ "mining": {"ok": true, "window_blocks": 1440, "top1_share_pct": 55.56, "nakamoto_coefficient_by_address": 1}}
+```
+
 ### `history.json` — 측정 시각별 총 노드 수
 ```jsonc
 [{"t": "2026-08-29T05:00:00+00:00", "total": 88}, {"t": "2026-08-29T21:00:00+00:00", "total": 91}]
@@ -260,4 +273,4 @@ CONNECT_TIMEOUT = 20    # 개별 접속 타임아웃(초)
 - 이 화면들은 **운영자 풀노드 1대의 시점**이며 네트워크 전체를 보증하지 않습니다.
 - 채굴 집중도는 주소 기준이라 한 운영자가 여러 주소를 쓰면 실제 집중도는 더 높을 수 있습니다(하한값).
 - `pool_labels.json`에는 **운영자가 직접 확인한 것만** 주소나 coinbase 태그와 이름을 짝지어 적으세요. 비워 두면 주소와 태그만 표시됩니다.
-- 체크포인트 기준 해시는 운영자 풀노드(v4.8.0)가 보고한 값이며, 사이트에 공개해 누구나 자기 노드에서 `getblockhash`로 대조할 수 있게 했습니다.
+- 체크포인트 기준 해시는 운영자 풀노드(v4.8.0)가 보고한 값입니다. 2026-12-24에 운영자가 외부 탐색기(cryptoscope.io) 1곳과 두 블록(4,487,775·4,487,776)의 해시를 수동으로 대조해 일치함을 확인했습니다(자동 대조 아님). 해시는 사이트에 공개되어 있어 누구나 자기 노드에서 `getblockhash`로 대조할 수 있습니다.

@@ -34,6 +34,9 @@ ADDR_WAIT = 6
 NODE_CAP = 8000
 STAGGER_MAX = 0.3
 OUTPUT_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "latest.json")
+STATUS_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "status.json")
+STATUS_SCHEMA_VERSION = 1
+SITE_URL = "https://rusiper1000.github.io/Ravencoin-Nodes/"
 HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "history.json")
 NODE_STATS_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "node_stats.json")
 PATCH_HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "patch_history.json")
@@ -724,6 +727,86 @@ def build_patch_summary(reachable):
     }
 
 
+def build_status_summary(result: dict) -> dict:
+    """거래소·채굴자·다른 도구가 가져다 쓰기 쉬운 작은 요약. 노드 목록·IP는 넣지 않는다.
+    필드를 바꾸거나 빼면 STATUS_SCHEMA_VERSION을 올린다(기존 사용자가 깨지지 않게)."""
+    ps = result.get("patch_summary")
+    patch = None
+    if ps and ps.get("total"):
+        c = ps.get("counts", {})
+        patch = {
+            "rules_version": ps.get("rules_version"),
+            "observed": ps["total"],
+            "patched": c.get("patched", 0), "partial": c.get("partial", 0), "outdated": c.get("outdated", 0),
+            "test": c.get("test", 0), "unknown": c.get("unknown", 0),
+            "patched_pct": ps.get("patched_pct"),
+            "patched_means": "client version >= 4.8.0 (fixes the Aug 2026 KAWPOW header and asset-transfer overflow bugs)",
+        }
+
+    cs = result.get("chain_status") or {}
+    chain_src = cs if cs.get("ok") else (cs.get("last_ok") or None)
+    chain = None
+    if chain_src:
+        cps = [v.get("match") for v in (chain_src.get("checkpoints") or {}).values()]
+        tips = chain_src.get("chain_tips") or {}
+        chain = {
+            "ok": bool(cs.get("ok")),        # false면 이번 측정은 실패했고 아래는 마지막 성공 값
+            "as_of": chain_src.get("checked_at"),
+            "height": chain_src.get("height"),
+            "synced": chain_src.get("synced"),
+            "checkpoints_match": bool(cps) and all(v is True for v in cps),
+            "invalid_branches": tips.get("invalid"),
+            "branches_crossing_incident": tips.get("crossing_incident"),
+            "vantage": "one operator-run v4.8.0 full node",
+        }
+    elif cs:
+        chain = {"ok": False, "as_of": cs.get("checked_at"), "vantage": "one operator-run v4.8.0 full node"}
+
+    ms = result.get("mining_status") or {}
+    mine_src = ms if ms.get("ok") else (ms.get("last_ok") or None)
+    mining = None
+    if mine_src:
+        hr = mine_src.get("net_hashrate_ghs") or {}
+        mining = {
+            "ok": bool(ms.get("ok")),
+            "as_of": mine_src.get("checked_at"),
+            "window_blocks": mine_src.get("window_blocks"),
+            "top1_share_pct": mine_src.get("top1_share"),
+            "top3_share_pct": mine_src.get("top3_share"),
+            "nakamoto_coefficient_by_address": mine_src.get("nakamoto"),
+            "top1_over_50pct": bool(mine_src.get("warning")),
+            "net_hashrate_ghs_24h_estimate": hr.get("1440"),
+            "basis": "coinbase payout address; a lower bound on concentration. Pool share is not the same as hash control.",
+        }
+    elif ms:
+        mining = {"ok": False, "as_of": ms.get("checked_at")}
+
+    countries = [c for c in (result.get("countries") or []) if c.get("name") != "알 수 없음"]
+    return {
+        "schema_version": STATUS_SCHEMA_VERSION,
+        "generated_at": result.get("generated_at"),
+        "site": SITE_URL,
+        "nodes": {"reachable": result.get("total_nodes"), "countries": len(countries)},
+        "patch": patch,
+        "chain": chain,
+        "mining": mining,
+        "limits": [
+            "nodes: reachable nodes found by this project's own P2P crawl; not the true total number of nodes.",
+            "patch: based on the user-agent strings nodes report about themselves, which operators can change.",
+            "chain: what one operator-run full node sees; it does not vouch for the whole network.",
+            "mining: block producers identified by payout address over the stated window.",
+        ],
+    }
+
+
+def write_status_summary(result: dict):
+    status = build_status_summary(result)
+    tmp = STATUS_JSON + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(status, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, STATUS_JSON)   # 읽는 쪽이 쓰다 만 파일을 보지 않도록 한 번에 교체
+
+
 def update_patch_history(summary, generated_at: str):
     """날짜(한국시간)별로 그날의 마지막 측정값 1건만 남겨 파일이 계속 커지지 않게 한다. 수집 실패(0개)는 기록하지 않는다."""
     if not summary or not summary.get("total"):
@@ -829,7 +912,7 @@ RPC_URL = os.environ.get("RAVEN_RPC_URL", "http://127.0.0.1:8766")
 RPC_TIMEOUT = 15
 CHAIN_RECENT_WINDOW = 1000   # "최근 가지"로 볼 블록 수
 INCIDENT_HEIGHT = 4487776    # 2026-08-07 첫 위조 블록 높이 (이 높이 직전이 마지막 정상 블록)
-# 기준 해시: 운영자 풀노드(v4.8.0)의 getblockhash 값. 외부 탐색기 대조는 미완료이므로 화면에도 출처를 밝힌다.
+# 기준 해시: 운영자 풀노드(v4.8.0)의 getblockhash 값. 2026-12-24 운영자가 외부 탐색기(cryptoscope.io) 1곳과 수동 대조했고, 화면에도 출처와 범위를 밝힌다.
 CHECKPOINTS = {
     4487775: "000000000002d64509e06e76ddbbe418c725291687ec62b41ecfc40386a091fd",
     4487776: "0000000000042bb50281ebb2f68d3f9143980b041178849015d95b067d52a841",
@@ -950,7 +1033,7 @@ def collect_chain_status():
         "checkpoints": cps,
         "chain_tips": summarize_chaintips(tips, blocks),
         "transfer_overflow": {"status": tf.get("status"), "since": tf.get("since")} if tf else None,
-        "reference_note": "reference hashes come from the operator's own v4.8.0 full node",
+        "reference_note": "reference hashes come from the operator's own v4.8.0 full node; checked by hand against cryptoscope.io on 2026-12-24 (one explorer, manual check)",
     }
 
 
@@ -1317,6 +1400,11 @@ def main():
     os.makedirs(os.path.dirname(OUTPUT_JSON), exist_ok=True)
     with open(OUTPUT_JSON, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
+
+    try:
+        write_status_summary(result)
+    except Exception as e:
+        print(f"[경고] status.json 작성 실패: {type(e).__name__}: {e}")
 
     update_history(result["total_nodes"], result["generated_at"])
     try:
