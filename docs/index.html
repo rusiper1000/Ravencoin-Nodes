@@ -176,6 +176,38 @@
   @keyframes sk{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
   footer{margin-top:8px;font-size:11.5px;color:var(--text-dim);text-align:center;line-height:1.7;}
   footer a{color:var(--text-mute);}
+  /* ── 패치 현황 패널 ── */
+  .patch-hero{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;}
+  .patch-big{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:500;line-height:1;color:#7CC576;}
+  .patch-big-label{font-size:12px;letter-spacing:1.2px;color:var(--text-mute);margin-bottom:6px;}
+  .patch-basis{font-size:12.5px;color:var(--text-mute);text-align:right;line-height:1.6;}
+  .patch-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--panel-2);margin-bottom:14px;}
+  .patch-stack span{display:block;height:100%;}
+  .patch-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px;}
+  .patch-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:11px 12px;border-top-width:3px;}
+  .patch-card .p-label{font-size:11.5px;color:var(--text-mute);margin-bottom:5px;line-height:1.35;min-height:31px;}
+  .patch-card .p-num{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:500;}
+  .patch-card .p-pct{font-size:11px;color:var(--text-dim);margin-top:2px;}
+  .patch-sec{font-size:12px;color:var(--text-mute);margin:2px 0 8px;}
+  .pv-row{display:grid;grid-template-columns:minmax(110px,1.3fr) 88px 1fr 44px;align-items:center;gap:8px;padding:5px 0;font-size:12.5px;}
+  .pv-row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  .pv-row .chip{font-size:11px;white-space:nowrap;}
+  .pv-row .chip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;}
+  .pv-row .bar-track{height:7px;}
+  .pv-row .count{text-align:right;font-family:'IBM Plex Mono',monospace;color:var(--text-mute);font-size:11.5px;}
+  .patch-trend{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);}
+  .patch-trend-svg{width:100%;height:110px;display:block;}
+  .patch-fallback{font-size:12px;color:var(--gold);background:rgba(227,179,65,0.08);border:1px solid rgba(227,179,65,0.3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5;}
+  .patch-note{font-size:11.5px;color:var(--text-dim);line-height:1.65;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
+  .patch-note b{color:var(--text-mute);font-weight:500;}
+  @media (max-width:640px){
+    .patch-big{font-size:38px;}
+    .patch-basis{text-align:left;}
+    .patch-grid{grid-template-columns:1fr 1fr;}
+    .patch-card .p-label{min-height:0;}
+    .pv-row{grid-template-columns:1fr 78px 40px;}
+    .pv-row .bar-track{grid-column:1 / -1;order:5;}
+  }
   @media (max-width:640px){
     .grid2{grid-template-columns:1fr;}
     .row{grid-template-columns:20px 24px 90px 1fr 56px 0px;}
@@ -223,6 +255,11 @@
   <div class="panel">
     <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="healthTitle">네트워크 건강도</span> <span class="health-sub" data-i18n="healthSub">(자체 측정 기준 — 외부 API 미사용)</span></h2>
     <div id="healthPanel"><div class="skeleton" style="width:100%"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="patchTitle">노드 패치 현황</span> <span class="health-sub" data-i18n="patchSub">(관측된 노드 기준)</span></h2>
+    <div id="patchPanel"><div class="skeleton" style="width:100%"></div></div>
   </div>
 
   <div class="panel">
@@ -298,6 +335,13 @@
       </div>
     </div>
 
+    <div class="api-row" style="margin-top:-6px;">
+      <div class="api-endpoint">
+        <code>data/patch_history.json</code>
+        <span class="api-desc" data-i18n-html="apiPatchDesc">날짜별(한국시간) 패치 현황 요약 (하루 1건, 그날의 마지막 측정값)</span>
+      </div>
+    </div>
+
     <button id="downloadCsvBtn" class="csv-btn" data-i18n="csvBtn">⬇ 현재 노드 목록 CSV로 다운로드</button>
     <div id="csvHint" class="search-hint"></div>
   </div>
@@ -324,6 +368,21 @@ const I18N = {
     mapTitle: '세계지도로 보기',
     mapCaption: 'World map: Al MacDonald (Wikimedia Commons), edited by Fritz Lekschas — CC BY-SA 3.0 · 점 하나 = 도달 가능한 노드 1개',
     versionTitle: '클라이언트 버전 분포',
+    patchTitle: '노드 패치 현황',
+    patchSub: '(관측된 노드 기준)',
+    apiPatchDesc: '날짜별(한국시간) 패치 현황 요약 (하루 1건, 그날의 마지막 측정값). 개별 IP는 포함하지 않습니다.',
+    patchBigLabel: '패치된 노드 비율 (v4.8.0 이상)',
+    patchBasis: (n, total) => `관측된 노드 ${total.toLocaleString()}개 중 ${n.toLocaleString()}개`,
+    patchStLong: (k) => ({patched:'패치됨 (v4.8.0 이상)', partial:'부분 패치 (4.6.1.1-hf1)', outdated:'업데이트 필요', test:'테스트·비공식', unknown:'판별 불가'})[k],
+    patchStShort: (k) => ({patched:'패치됨', partial:'부분 패치', outdated:'업데이트 필요', test:'테스트·비공식', unknown:'판별 불가'})[k],
+    patchVerTitle: '버전별 노드 수',
+    patchOthers: (n, c) => `그 외 ${n}개 버전`,
+    patchTrendTitle: '날짜별 패치 비율 추이 (패치됨 %)',
+    patchTrendEmpty: '날짜별 추이는 이틀 이상 데이터가 쌓이면 표시됩니다.',
+    patchSample: (when, n) => `마지막 수집: ${when} · 표본 ${n.toLocaleString()}개`,
+    patchFallback: (d) => `이번 수집에서 노드를 확인하지 못해, 마지막으로 정상 수집된 값(${d})을 표시합니다. 0으로 보지 마세요.`,
+    patchNoData: '패치 현황은 다음 측정부터 표시됩니다.',
+    patchNote: '<b>안내</b> · "전체 노드"가 아니라, 크롤러가 접속에 성공한 <b>관측된 노드</b>만 집계합니다. 버전 문자열(user agent)은 운영자가 바꿀 수 있어 <b>참고값</b>이며, 개별 노드의 실제 보안 상태를 보증하지 않습니다.<br><b>분류 기준</b> · 2Miners 공지와 Ravencoin v4.8.0 릴리스 노트에 근거합니다. v4.8.0 이상은 채굴(KAWPOW) 헤더 검증 문제와 자산 수량 오버플로를 모두 수정했고, 4.6.1.1-hf1은 헤더 검증만, 4.7.0은 자산 오버플로만 수정했습니다(4.7.0은 "업데이트 필요"로 분류). 5.x·rc 등 정식 배포본으로 확인되지 않은 버전은 "테스트·비공식"입니다.',
     myNodeTitle: '내 노드 확인하기',
     myNodeDesc: '내 노드의 IP를 입력하면, 이번 측정에서 도달 가능한 노드로 잡혔는지 확인할 수 있습니다.',
     myNodePlaceholder: '예: 154.38.163.235 (IP 일부만 입력해도 검색됨)',
@@ -372,6 +431,21 @@ const I18N = {
     mapTitle: 'World Map',
     mapCaption: 'World map: Al MacDonald (Wikimedia Commons), edited by Fritz Lekschas — CC BY-SA 3.0 · Each dot = 1 reachable node',
     versionTitle: 'Client Version Distribution',
+    patchTitle: 'Node Patch Status',
+    patchSub: '(observed nodes only)',
+    apiPatchDesc: 'Daily (KST) patch-status summary — one entry per day, the last measurement of that day. No individual IPs.',
+    patchBigLabel: 'Patched nodes (v4.8.0 or later)',
+    patchBasis: (n, total) => `${n.toLocaleString()} of ${total.toLocaleString()} observed nodes`,
+    patchStLong: (k) => ({patched:'Patched (v4.8.0+)', partial:'Partially patched (4.6.1.1-hf1)', outdated:'Needs update', test:'Test / unofficial', unknown:'Unknown'})[k],
+    patchStShort: (k) => ({patched:'Patched', partial:'Partial', outdated:'Needs update', test:'Test/unofficial', unknown:'Unknown'})[k],
+    patchVerTitle: 'Nodes by version',
+    patchOthers: (n, c) => `${n} other versions`,
+    patchTrendTitle: 'Patched share over time (% patched)',
+    patchTrendEmpty: 'The daily trend appears once two or more days of data have accumulated.',
+    patchSample: (when, n) => `Last collected: ${when} · sample ${n.toLocaleString()} nodes`,
+    patchFallback: (d) => `No nodes could be confirmed in this run, so the last successful collection (${d}) is shown. Do not read this as zero.`,
+    patchNoData: 'Patch status will appear after the next measurement.',
+    patchNote: '<b>Note</b> · This counts only <b>observed nodes</b> — those the crawler could connect to — not every node. The version string (user agent) can be changed by operators, so treat it as a <b>hint</b>; it does not guarantee a node\'s real security state.<br><b>Classification</b> · Based on the 2Miners notice and the Ravencoin v4.8.0 release notes. v4.8.0+ fixes both the KAWPOW header-validation flaw and the asset-quantity overflow; 4.6.1.1-hf1 fixes only header validation; 4.7.0 fixes only the overflow (classified as "Needs update"). Versions not confirmed as official releases (5.x, rc, etc.) are "Test / unofficial".',
     myNodeTitle: 'Check My Node',
     myNodeDesc: 'Enter your node\'s IP to check whether it was reachable in this measurement.',
     myNodePlaceholder: 'e.g. 154.38.163.235 (partial IP works too)',
@@ -413,6 +487,7 @@ const I18N = {
 let currentLang = localStorage.getItem('ravenLang') || 'ko';
 let lastData = null;
 let lastHistory = null;
+let lastPatchHistory = null;
 
 function t(key, ...args){
   const entry = I18N[currentLang][key];
@@ -446,6 +521,7 @@ function setLanguage(lang){
     renderSimple('ispList', lastData.isps, 'var(--blue)');
     renderSimple('versionList', lastData.versions, 'var(--coral)');
     checkStaleness(lastData.generated_at);
+    renderPatch(lastData, lastPatchHistory);
   }
   if(lastHistory){
     renderTrendChart(lastHistory);
@@ -892,6 +968,116 @@ document.getElementById('ipSearch').addEventListener('input', (e) => {
   renderSearchResult(e.target.value);
 });
 
+// ── 패치 현황 ──────────────────────────────────────────────
+const PATCH_COLORS = {patched:'#7CC576', partial:'#E3B341', outdated:'#E2645A', test:'#5B8DEF', unknown:'#565C68'};
+const PATCH_ORDER = ['patched','partial','outdated','test','unknown'];
+
+// 버전 문자열은 네트워크에서 온 값이므로 화면에 넣기 전에 반드시 이스케이프
+function escHtml(v){
+  return String(v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+}
+
+function renderPatch(data, history){
+  const el = document.getElementById('patchPanel');
+  if(!el) return;
+  const ps = data && data.patch_summary;
+  let counts = null, total = 0, versions = null, whenIso = data && data.generated_at, fallbackDate = null;
+
+  if(ps && ps.counts && ps.total > 0){
+    counts = ps.counts; total = ps.total; versions = ps.versions || [];
+  } else if(Array.isArray(history) && history.length){
+    // 이번 수집이 비었거나 patch_summary가 없을 때는 0으로 보이지 않게 마지막 정상 값을 쓴다
+    const last = history[history.length - 1];
+    counts = PATCH_ORDER.reduce((o,k) => (o[k] = last[k] || 0, o), {});
+    total = last.total || 0; whenIso = last.t; fallbackDate = last.d;
+  }
+  if(!counts || !total){
+    el.innerHTML = `<div class="state">${t('patchNoData')}</div>`;
+    return;
+  }
+
+  const pct = (n) => (n / total * 100).toFixed(1);
+  const patchedPct = pct(counts.patched);
+
+  const stack = PATCH_ORDER.filter(k => counts[k] > 0)
+    .map(k => `<span style="width:${pct(counts[k])}%;background:${PATCH_COLORS[k]}" title="${escHtml(t('patchStLong', k))}: ${counts[k]}"></span>`).join('');
+
+  const cards = PATCH_ORDER.map(k => `
+    <div class="patch-card" style="border-top-color:${PATCH_COLORS[k]}">
+      <div class="p-label">${escHtml(t('patchStLong', k))}</div>
+      <div class="p-num" style="color:${PATCH_COLORS[k]}">${counts[k].toLocaleString()}</div>
+      <div class="p-pct">${t('ofTotal')} ${pct(counts[k])}%</div>
+    </div>`).join('');
+
+  let verHtml = '';
+  if(versions && versions.length){
+    const SHOW = 12;
+    const shown = versions.slice(0, SHOW);
+    const rest = versions.slice(SHOW);
+    const max = Math.max(...versions.map(v => v.count), 1);
+    verHtml = `<div class="patch-sec">${t('patchVerTitle')}</div>` + shown.map(v => `
+      <div class="pv-row">
+        <div class="name" title="${escHtml(v.name)}">${escHtml(v.name)}</div>
+        <div class="chip" style="color:${PATCH_COLORS[v.status] || PATCH_COLORS.unknown}"><i style="background:${PATCH_COLORS[v.status] || PATCH_COLORS.unknown}"></i>${escHtml(t('patchStShort', v.status) || '')}</div>
+        <div class="bar-track"><div class="bar-fill" style="background:${PATCH_COLORS[v.status] || PATCH_COLORS.unknown};width:${(v.count / max * 100).toFixed(1)}%"></div></div>
+        <div class="count">${v.count.toLocaleString()}</div>
+      </div>`).join('') + (rest.length ? `
+      <div class="pv-row">
+        <div class="name">${t('patchOthers', rest.length)}</div><div class="chip"></div>
+        <div class="bar-track"><div class="bar-fill" style="background:var(--text-dim);width:${(rest.reduce((a,v)=>a+v.count,0) / max * 100).toFixed(1)}%"></div></div>
+        <div class="count">${rest.reduce((a,v)=>a+v.count,0).toLocaleString()}</div>
+      </div>` : '');
+  }
+
+  el.innerHTML = `
+    ${fallbackDate ? `<div class="patch-fallback">⚠ ${t('patchFallback', fallbackDate)}</div>` : ''}
+    <div class="patch-hero">
+      <div>
+        <div class="patch-big-label">${t('patchBigLabel')}</div>
+        <div class="patch-big">${patchedPct}%</div>
+      </div>
+      <div class="patch-basis">${t('patchBasis', counts.patched, total)}<br>${t('patchSample', whenIso ? fmtTime(whenIso) : t('noInfo'), total)}</div>
+    </div>
+    <div class="patch-stack">${stack}</div>
+    <div class="patch-grid">${cards}</div>
+    ${verHtml}
+    <div class="patch-trend">
+      <div class="patch-sec">${t('patchTrendTitle')}</div>
+      ${renderPatchTrend(history)}
+    </div>
+    <div class="patch-note">${t('patchNote')}</div>
+  `;
+}
+
+function renderPatchTrend(history){
+  if(!Array.isArray(history) || history.length < 2) return `<div class="state">${t('patchTrendEmpty')}</div>`;
+  const pts = history.filter(h => h.total > 0).map(h => ({d:h.d, v:h.patched / h.total * 100}));
+  if(pts.length < 2) return `<div class="state">${t('patchTrendEmpty')}</div>`;
+  const W = 860, H = 110, padX = 6, padT = 8, padB = 8;
+  const x = (i) => padX + i * (W - padX * 2) / (pts.length - 1);
+  const y = (v) => padT + (H - padT - padB) * (1 - v / 100);   // 0~100% 고정 축 (과장 방지)
+  const line = pts.map((p,i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+  const last = pts[pts.length - 1], first = pts[0];
+  return `
+    <svg viewBox="0 0 ${W} ${H}" class="patch-trend-svg" preserveAspectRatio="none" role="img" aria-label="${escHtml(t('patchTrendTitle'))}">
+      <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="#262B33" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>
+      <path d="${line}" fill="none" stroke="#7CC576" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="trend-axis"><span>${escHtml(first.d)} · ${first.v.toFixed(1)}%</span><span>0–100%</span><span>${escHtml(last.d)} · ${last.v.toFixed(1)}%</span></div>`;
+}
+
+async function loadPatchHistory(){
+  try{
+    const r = await fetch('data/patch_history.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const h = await r.json();
+    lastPatchHistory = Array.isArray(h) ? h : [];
+  }catch(e){
+    lastPatchHistory = [];   // 파일이 아직 없어도 나머지 화면에는 영향 없음
+  }
+  if(lastData) renderPatch(lastData, lastPatchHistory);
+}
+
 async function load(){
   try{
     const res = await fetch('data/latest.json?t=' + Date.now(), {cache:'no-store'});
@@ -903,6 +1089,7 @@ async function load(){
     document.getElementById('lastUpdate').textContent = data.generated_at ? fmtTime(data.generated_at) : t('noInfo');
     checkStaleness(data.generated_at);
     renderHealth(data.network_health, data.total_nodes);
+    renderPatch(data, lastPatchHistory);
 
     renderCountries(data.countries);
     renderSimple('ispList', data.isps, 'var(--blue)');
@@ -914,7 +1101,7 @@ async function load(){
   }catch(e){
     document.getElementById('totalNum').textContent = t('errorLabel');
     document.getElementById('lastUpdate').textContent = t('loadFailedPrefix') + e.message;
-    ['countryList','ispList','versionList','healthPanel'].forEach(id=>{
+    ['countryList','ispList','versionList','healthPanel','patchPanel'].forEach(id=>{
       document.getElementById(id).innerHTML = `<div class="state err">${t('loadError')}</div>`;
     });
     document.getElementById('searchResult').innerHTML = `<div class="search-hint">${t('searchLoadFailed')}</div>`;
@@ -931,6 +1118,7 @@ async function load(){
 }
 
 load();
+loadPatchHistory();
 </script>
 
 <!-- 방문자 통계 (GoatCounter) — 통계는 ravencoin-nodes.goatcounter.com 대시보드에서만 확인, 화면에는 아무것도 표시되지 않음 -->
