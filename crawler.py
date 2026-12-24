@@ -666,10 +666,25 @@ _TEST_MARKERS = ("rc", "beta", "alpha", "test", "dev", "snapshot")
 _SUBVER_NUM = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?")
 
 
+_UA_COMMENT = re.compile(r"\([^)]*\)?")
+
+
+def base_subver(subver):
+    """'/Ravencoin:4.8.0(임의문구)/' → '/Ravencoin:4.8.0/'. 괄호 안은 운영자가 마음대로 쓰는 문구(uacomment)라
+    버전 판정과 집계에서 제외한다. (주소 같은 임의 문자열에 'rc', 'dev', 'hf'가 우연히 들어 있어도 오분류되지 않게)"""
+    if not subver:
+        return subver
+    out = _UA_COMMENT.sub("", subver)
+    if out.startswith("/") and not out.endswith("/"):   # 길이 제한으로 잘린 문자열도 같은 항목으로 묶는다
+        out += "/"
+    return out
+
+
 def classify_subver(subver):
     """subver 문자열 → 'patched' | 'partial' | 'outdated' | 'test' | 'unknown'"""
     if not subver or subver == "알 수 없음":
         return "unknown"
+    subver = base_subver(subver)
     m = _SUBVER_NUM.search(subver)
     if not m:
         return "unknown"
@@ -689,7 +704,7 @@ def classify_subver(subver):
 
 def build_patch_summary(reachable):
     """관측된 노드의 버전별 패치 상태 집계. 개별 IP는 포함하지 않는다. 합계는 항상 관측 노드 수와 같다."""
-    by_version = Counter(v.get("subver") or "알 수 없음" for v in reachable.values())
+    by_version = Counter(base_subver(v.get("subver")) or "알 수 없음" for v in reachable.values())
     counts = {k: 0 for k in PATCH_STATUSES}
     versions = []
     for name, cnt in by_version.most_common():
@@ -888,6 +903,201 @@ def load_previous_chain_status():
         return None
 
 
+# ── 채굴 집중도 (풀노드의 블록 데이터를 직접 집계) ─────────────────────
+# 최근 N블록의 coinbase(블록 보상) 수취 주소와 coinbase 태그를 읽어 "누가 블록을 만들었는지" 비중을 계산한다.
+#  - 블록 수·수취 주소는 체인에 기록된 확인된 값이다. 외부 풀 API를 쓰지 않아 출처가 서로 어긋나지 않는다.
+#  - 한 운영자가 여러 주소를 쓰면 집중도가 실제보다 낮게 보일 수 있다(하한값).
+#  - 풀 이름은 운영자가 확인한 것만 pool_labels.json 에 적어 붙인다(없으면 주소·태그만 표시).
+MINING_WINDOW_BLOCKS = 1440      # 약 24시간 (목표 블록 간격 1분)
+MINING_BATCH = 100
+MINING_TOP_N = 10
+MINING_WARN_SHARE = 50.0         # 한 주체가 이 비율 이상이면 경고 표시
+MINING_HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "mining_history.json")
+POOL_LABELS_JSON = os.path.join(os.path.dirname(__file__), "pool_labels.json")
+MAX_MINING_HISTORY_DAYS = 800
+_TAG_SAFE = re.compile(r"[^A-Za-z0-9 ._/:+\-]")
+
+
+def rpc_batch(calls, creds=None):
+    """JSON-RPC 배치 호출. calls = [(method, params), ...] → 결과 리스트(오류 항목은 None)."""
+    user, pw = creds or _rpc_credentials()
+    body = json.dumps([{"jsonrpc": "1.0", "id": i, "method": m, "params": p} for i, (m, p) in enumerate(calls)]).encode()
+    req = urllib.request.Request(RPC_URL, data=body, headers={
+        "Content-Type": "application/json",
+        "Authorization": "Basic " + base64.b64encode(f"{user}:{pw}".encode()).decode(),
+    })
+    try:
+        with _rpc_opener.open(req, timeout=RPC_TIMEOUT * 4) as r:
+            payload = json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        raise RpcError("auth_failed" if e.code in (401, 403) else "http_error", f"HTTP {e.code}")
+    except (urllib.error.URLError, socket.timeout, ConnectionError, OSError) as e:
+        raise RpcError("unreachable", type(e).__name__)
+    except ValueError:
+        raise RpcError("bad_response")
+    if not isinstance(payload, list):
+        raise RpcError("bad_response", "배치 응답 형식이 아님")
+    out = [None] * len(calls)
+    for item in payload:
+        if isinstance(item, dict) and isinstance(item.get("id"), int) and 0 <= item["id"] < len(calls) and not item.get("error"):
+            out[item["id"]] = item.get("result")
+    return out
+
+
+def extract_coinbase_info(block):
+    """블록(verbosity 2)에서 (수취 주소, coinbase 태그)를 뽑는다. 못 찾으면 해당 값은 None."""
+    try:
+        cb = block["tx"][0]
+        hexstr = cb["vin"][0].get("coinbase") or ""
+        raw = bytes.fromhex(hexstr)
+    except Exception:
+        return None, None
+    # coinbase 맨 앞은 블록 높이를 담은 스크립트 푸시(길이 1바이트 + 높이)다. 높이 바이트가 우연히 글자 범위에 들면
+    # 태그와 붙어 버리므로, 푸시 부분을 건너뛰고 나머지에서 태그를 찾는다.
+    if raw and 1 <= raw[0] <= 8 and len(raw) > raw[0]:
+        raw = raw[1 + raw[0]:]
+    runs = re.findall(rb"[\x20-\x7e]{4,}", raw)
+    tag = _TAG_SAFE.sub("", max(runs, key=len).decode("ascii", "ignore")).strip()[:32] if runs else ""
+    best_addr, best_val = None, -1.0
+    for vout in cb.get("vout", []):
+        addrs = (vout.get("scriptPubKey") or {}).get("addresses") or []
+        val = vout.get("value") or 0
+        if addrs and val > best_val:       # 보상은 가장 큰 주소 출력으로 본다 (OP_RETURN·커밋먼트 출력은 주소가 없어 제외)
+            best_addr, best_val = str(addrs[0])[:64], val
+    return best_addr, (tag or None)
+
+
+def load_pool_labels():
+    try:
+        with open(POOL_LABELS_JSON, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        return (d.get("addresses") or {}), {k.lower(): v for k, v in (d.get("tags") or {}).items()}
+    except Exception:
+        return {}, {}
+
+
+def summarize_mining(infos, times, hashrates):
+    """infos = [(addr, tag), ...] (블록 순서 무관) → 요약 dict. 순수 함수라 단독 테스트 가능."""
+    total = len(infos)
+    addr_labels, tag_labels = load_pool_labels()
+    by_addr, tags = Counter(), {}
+    for addr, tag in infos:
+        key = addr or "(주소 없음)"
+        by_addr[key] += 1
+        if tag:
+            tags.setdefault(key, Counter())[tag] += 1
+    groups = []
+    for key, cnt in by_addr.most_common():
+        tag = tags[key].most_common(1)[0][0] if key in tags else None
+        label = addr_labels.get(key)
+        if not label and tag:
+            low = tag.lower()
+            label = next((name for sub, name in tag_labels.items() if sub in low), None)
+        groups.append({"address": key, "label": label, "tag": tag, "blocks": cnt, "share": round(cnt / total * 100, 2)})
+    cum, nakamoto = 0, None
+    for i, g in enumerate(groups, 1):
+        cum += g["blocks"]
+        if cum * 2 > total:
+            nakamoto = i
+            break
+    top = groups[:MINING_TOP_N]
+    rest = groups[MINING_TOP_N:]
+    span_h = round((max(times) - min(times)) / 3600, 1) if len(times) >= 2 else None
+    top1 = groups[0]["share"] if groups else None
+    return {
+        "window_blocks": total,
+        "span_hours": span_h,
+        "groups_total": len(groups),
+        "groups": top,
+        "others": {"groups": len(rest), "blocks": sum(g["blocks"] for g in rest),
+                   "share": round(sum(g["blocks"] for g in rest) / total * 100, 2)} if rest else None,
+        "top1_share": top1,
+        "top3_share": round(sum(g["blocks"] for g in groups[:3]) / total * 100, 2) if groups else None,
+        "nakamoto": nakamoto,
+        "warn_share": MINING_WARN_SHARE,
+        "warning": bool(top1 is not None and top1 >= MINING_WARN_SHARE),
+        "no_address_blocks": by_addr.get("(주소 없음)", 0),
+        "net_hashrate_ghs": hashrates,       # 노드의 getnetworkhashps 추정치 (확인값이 아니라 추정)
+    }
+
+
+def collect_mining_status():
+    creds = _rpc_credentials()
+    info = rpc_call("getblockchaininfo", creds=creds)
+    if info.get("chain") != "main":
+        raise RpcError("wrong_chain", str(info.get("chain")))
+    tip = int(info["blocks"])
+    heights = list(range(tip - MINING_WINDOW_BLOCKS + 1, tip + 1))
+    infos, times = [], []
+    for i in range(0, len(heights), MINING_BATCH):
+        chunk = heights[i:i + MINING_BATCH]
+        hashes = rpc_batch([("getblockhash", [h]) for h in chunk], creds)
+        ok_hashes = [h for h in hashes if h]
+        blocks = rpc_batch([("getblock", [h, 2]) for h in ok_hashes], creds) if ok_hashes else []
+        for b in blocks:
+            if not b:
+                continue
+            infos.append(extract_coinbase_info(b))
+            times.append(int(b.get("time", 0)))
+    if len(infos) < MINING_WINDOW_BLOCKS * 0.95:      # 대부분 못 읽었으면 일부만으로 점유율을 내지 않는다
+        raise RpcError("incomplete", f"{len(infos)}/{MINING_WINDOW_BLOCKS}")
+    hr = {}
+    for n in (120, MINING_WINDOW_BLOCKS):
+        try:
+            hr[str(n)] = round(float(rpc_call("getnetworkhashps", [n], creds=creds)) / 1e9, 1)
+        except Exception:
+            hr[str(n)] = None
+    status = summarize_mining(infos, times, hr)
+    status.update({"ok": True, "checked_at": datetime.now(timezone.utc).isoformat(), "from_height": heights[0], "to_height": tip})
+    return status
+
+
+def build_mining_status(previous):
+    try:
+        st = collect_mining_status()
+        print(f"[채굴] {st['window_blocks']}블록 / 주체 {st['groups_total']}개 / 1위 {st['top1_share']}% / 상위3 {st['top3_share']}% / 나카모토 {st['nakamoto']}")
+        return st
+    except Exception as e:
+        code = e.code if isinstance(e, RpcError) else type(e).__name__
+        print(f"[채굴] 집계 불가: {e}")
+        prev = previous if isinstance(previous, dict) else {}
+        return {"ok": False, "checked_at": datetime.now(timezone.utc).isoformat(), "error": code,
+                "last_ok": prev if prev.get("ok") else prev.get("last_ok")}
+
+
+def update_mining_history(status, generated_at):
+    """날짜(KST)별 1건. 집계에 실패한 회차는 기록하지 않는다."""
+    if not status or not status.get("ok"):
+        return
+    d = (datetime.fromisoformat(generated_at) + timedelta(hours=9)).strftime("%Y-%m-%d")
+    hr = (status.get("net_hashrate_ghs") or {}).get(str(MINING_WINDOW_BLOCKS))
+    entry = {"d": d, "t": generated_at, "top1": status["top1_share"], "top3": status["top3_share"],
+             "nakamoto": status["nakamoto"], "groups": status["groups_total"], "ghs": hr}
+    hist = []
+    if os.path.exists(MINING_HISTORY_JSON):
+        try:
+            with open(MINING_HISTORY_JSON, "r", encoding="utf-8") as f:
+                hist = json.load(f)
+            if not isinstance(hist, list):
+                hist = []
+        except Exception:
+            hist = []
+    if hist and hist[-1].get("d") == d:
+        hist[-1] = entry
+    else:
+        hist.append(entry)
+    with open(MINING_HISTORY_JSON, "w", encoding="utf-8") as f:
+        json.dump(hist[-MAX_MINING_HISTORY_DAYS:], f, ensure_ascii=False, indent=1)
+
+
+def load_previous_mining_status():
+    try:
+        with open(OUTPUT_JSON, "r", encoding="utf-8") as f:
+            return json.load(f).get("mining_status")
+    except Exception:
+        return None
+
+
 RETRY_THRESHOLD_RATIO = 0.5   # 최근 평균의 이 비율보다 낮으면 "비정상적으로 낮다"고 판단해 재시도
 RETRY_DELAY_SECONDS = 180     # 재시도 전 대기 시간 (일시적 회선 문제가 풀릴 시간을 줌)
 HISTORY_AVG_WINDOW = 10       # 최근 몇 회 측정의 평균을 기준선으로 삼을지
@@ -1015,6 +1225,7 @@ def main():
         patch_summary = None
 
     chain_status = build_chain_status(load_previous_chain_status())
+    mining_status = build_mining_status(load_previous_mining_status())
 
     result = {
         "generated_at": generated_at,
@@ -1025,6 +1236,7 @@ def main():
         "versions": top_list(version_counter, 15),
         "patch_summary": patch_summary,   # 신규: 패치 상태 집계 (IP 없음)
         "chain_status": chain_status,     # 신규: 운영자 풀노드 기준 체인 상태 (단일 관측점, IP 없음)
+        "mining_status": mining_status,   # 신규: 최근 24시간 블록 생성 주체 집계 (체인 데이터 기반)
         "nodes": node_list,   # 개별 노드 검색용 (IP로 내 노드가 잡혔는지 확인 가능)
     }
 
@@ -1033,6 +1245,10 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
 
     update_history(result["total_nodes"], result["generated_at"])
+    try:
+        update_mining_history(mining_status, result["generated_at"])
+    except Exception as e:
+        print(f"[경고] 채굴 이력 기록 실패: {type(e).__name__}: {e}")
     try:
         update_patch_history(patch_summary, result["generated_at"])
     except Exception as e:
