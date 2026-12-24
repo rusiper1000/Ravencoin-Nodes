@@ -200,6 +200,23 @@
   .patch-fallback{font-size:12px;color:var(--gold);background:rgba(227,179,65,0.08);border:1px solid rgba(227,179,65,0.3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5;}
   .patch-note{font-size:11.5px;color:var(--text-dim);line-height:1.65;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
   .patch-note b{color:var(--text-mute);font-weight:500;}
+  /* ── 체인 정합성 패널 ── */
+  .chain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+  .chain-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;border-top:3px solid var(--text-dim);}
+  .chain-card .c-label{font-size:11.5px;color:var(--text-mute);margin-bottom:6px;}
+  .chain-card .c-val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:500;line-height:1.25;word-break:break-all;}
+  .chain-card .c-sub{font-size:11px;color:var(--text-dim);margin-top:5px;line-height:1.5;}
+  .chain-card.good{border-top-color:#7CC576;} .chain-card.good .c-val{color:#7CC576;}
+  .chain-card.warn{border-top-color:var(--gold);} .chain-card.warn .c-val{color:var(--gold);}
+  .chain-card.bad{border-top-color:var(--coral);} .chain-card.bad .c-val{color:var(--coral);}
+  .chain-card.na .c-val{color:var(--text-mute);}
+  .chain-card.plain .c-val{font-size:15px;color:var(--text);}
+  .chain-details{margin-top:4px;font-size:12px;color:var(--text-mute);}
+  .chain-details summary{cursor:pointer;color:var(--text-mute);padding:4px 0;}
+  .chain-details summary:hover{color:var(--gold);}
+  .chain-hash{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text);background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:7px 9px;margin:6px 0;word-break:break-all;line-height:1.5;}
+  .chain-hash span{color:var(--text-dim);display:block;margin-bottom:2px;}
+  @media (max-width:640px){ .chain-grid{grid-template-columns:1fr 1fr;} .chain-card .c-val{font-size:17px;} }
   @media (max-width:640px){
     .patch-big{font-size:38px;}
     .patch-basis{text-align:left;}
@@ -260,6 +277,11 @@
   <div class="panel">
     <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="patchTitle">노드 패치 현황</span> <span class="health-sub" data-i18n="patchSub">(관측된 노드 기준)</span></h2>
     <div id="patchPanel"><div class="skeleton" style="width:100%"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="chainTitle">체인 정합성</span> <span class="health-sub" data-i18n="chainSub">(운영자 풀노드 1대 기준)</span></h2>
+    <div id="chainPanel"><div class="skeleton" style="width:100%"></div></div>
   </div>
 
   <div class="panel">
@@ -382,6 +404,31 @@ const I18N = {
     patchSample: (when, n) => `마지막 수집: ${when} · 표본 ${n.toLocaleString()}개`,
     patchFallback: (d) => `이번 수집에서 노드를 확인하지 못해, 마지막으로 정상 수집된 값(${d})을 표시합니다. 0으로 보지 마세요.`,
     patchNoData: '패치 현황은 다음 측정부터 표시됩니다.',
+    chainTitle: '체인 정합성',
+    chainSub: '(운영자 풀노드 1대 기준)',
+    chainHeight: '현재 블록 높이',
+    chainSynced: (pct, ok) => ok ? `동기화 완료 (${pct}%)` : `동기화 중 (${pct}%)`,
+    chainTip: '마지막 블록',
+    chainTipSub: (when) => `블록 시각 ${when}`,
+    chainAgo: (sec) => sec < 90 ? `${Math.max(0, Math.round(sec))}초 전` : sec < 5400 ? `${Math.round(sec / 60)}분 전` : `${(sec / 3600).toFixed(1)}시간 전`,
+    chainCheckpoint: '체크포인트 해시',
+    cpOk: '일치', cpBad: '불일치', cpNa: '확인 불가',
+    cpSub: '4,487,775 · 4,487,776 블록 (8월 사고 분기점)',
+    chainForks: '거부된(invalid) 가지',
+    chainForksSub: (cross, recent, win) => `사고 구간을 지나는 대체 가지 ${cross}개 · 최근 ${win}블록 내 2블록 이상 가지 ${recent}개`,
+    chainSoft: '자산 오버플로 수정 규칙',
+    chainSoftActive: (since) => `활성 (블록 ${Number(since).toLocaleString()}부터)`,
+    chainSoftOther: (st) => `상태: ${st}`,
+    chainNode: '노드 버전',
+    chainNodeSub: (n) => `연결 ${n}개`,
+    chainChecked: (when) => `마지막 확인: ${when}`,
+    chainFail: (why, when) => `이번 확인에서 풀노드에 연결하지 못했습니다(${why}). 마지막으로 정상 확인된 값(${when})을 표시합니다. 이상이 없다는 뜻이 아닙니다.`,
+    chainFailNone: (why) => `풀노드에 연결하지 못해 확인할 수 없습니다(${why}).`,
+    chainWhy: (code) => ({unreachable:'노드에 연결할 수 없음', auth_failed:'인증 실패', no_cookie:'인증 파일 없음', wrong_chain:'메인넷이 아님', bad_response:'응답 오류', http_error:'응답 오류', rpc_error:'노드 오류', bad_cookie:'인증 파일 오류'})[code] || '확인 불가',
+    chainNoData: '체인 정합성은 다음 측정부터 표시됩니다.',
+    chainDetailsTitle: '기준 해시와 직접 확인하는 방법',
+    chainDetailsHow: '내 노드의 콘솔(또는 raven-cli)에서 아래 명령으로 같은 값이 나오는지 비교해 보세요. 값이 다르면 다른 체인에 있다는 뜻입니다.',
+    chainNote: '<b>안내</b> · 이 패널은 <b>운영자의 풀노드 1대</b>가 본 상태이며, 다른 노드나 네트워크 전체의 상태를 보증하지 않습니다. 기준 해시는 운영자 풀노드(v4.8.0)가 보고한 값이고 <b>외부 탐색기와의 대조는 아직 하지 않았습니다.</b> 그래서 해시를 공개해 누구나 자기 노드에서 확인할 수 있게 했습니다. 가지(fork)는 마이닝 중 흔히 생기는 1블록짜리 고아 블록이 대부분이며, "invalid"는 이 노드가 규칙 위반으로 거부한 가지를 뜻합니다.',
     patchNote: '<b>안내</b> · "전체 노드"가 아니라, 크롤러가 접속에 성공한 <b>관측된 노드</b>만 집계합니다. 버전 문자열(user agent)은 운영자가 바꿀 수 있어 <b>참고값</b>이며, 개별 노드의 실제 보안 상태를 보증하지 않습니다.<br><b>분류 기준</b> · 2Miners 공지와 Ravencoin v4.8.0 릴리스 노트에 근거합니다. v4.8.0 이상은 채굴(KAWPOW) 헤더 검증 문제와 자산 수량 오버플로를 모두 수정했고, 4.6.1.1-hf1은 헤더 검증만, 4.7.0은 자산 오버플로만 수정했습니다(4.7.0은 "업데이트 필요"로 분류). 5.x·rc 등 정식 배포본으로 확인되지 않은 버전은 "테스트·비공식"입니다.',
     myNodeTitle: '내 노드 확인하기',
     myNodeDesc: '내 노드의 IP를 입력하면, 이번 측정에서 도달 가능한 노드로 잡혔는지 확인할 수 있습니다.',
@@ -445,6 +492,31 @@ const I18N = {
     patchSample: (when, n) => `Last collected: ${when} · sample ${n.toLocaleString()} nodes`,
     patchFallback: (d) => `No nodes could be confirmed in this run, so the last successful collection (${d}) is shown. Do not read this as zero.`,
     patchNoData: 'Patch status will appear after the next measurement.',
+    chainTitle: 'Chain Integrity',
+    chainSub: '(one operator-run full node)',
+    chainHeight: 'Current block height',
+    chainSynced: (pct, ok) => ok ? `Fully synced (${pct}%)` : `Syncing (${pct}%)`,
+    chainTip: 'Latest block',
+    chainTipSub: (when) => `Block time ${when}`,
+    chainAgo: (sec) => sec < 90 ? `${Math.max(0, Math.round(sec))}s ago` : sec < 5400 ? `${Math.round(sec / 60)} min ago` : `${(sec / 3600).toFixed(1)} h ago`,
+    chainCheckpoint: 'Checkpoint hashes',
+    cpOk: 'Match', cpBad: 'Mismatch', cpNa: 'Unavailable',
+    cpSub: 'Blocks 4,487,775 and 4,487,776 (August incident fork point)',
+    chainForks: 'Rejected (invalid) branches',
+    chainForksSub: (cross, recent, win) => `${cross} alternative branches crossing the incident point · ${recent} branches of 2+ blocks in the last ${win} blocks`,
+    chainSoft: 'Asset-overflow fix rule',
+    chainSoftActive: (since) => `Active (since block ${Number(since).toLocaleString()})`,
+    chainSoftOther: (st) => `Status: ${st}`,
+    chainNode: 'Node version',
+    chainNodeSub: (n) => `${n} connections`,
+    chainChecked: (when) => `Last checked: ${when}`,
+    chainFail: (why, when) => `Could not reach the full node in this run (${why}). Showing the last successfully checked values (${when}). This does not mean everything is fine.`,
+    chainFailNone: (why) => `Could not reach the full node, so this cannot be checked (${why}).`,
+    chainWhy: (code) => ({unreachable:'node unreachable', auth_failed:'authentication failed', no_cookie:'auth file missing', wrong_chain:'not mainnet', bad_response:'bad response', http_error:'bad response', rpc_error:'node error', bad_cookie:'auth file invalid'})[code] || 'unavailable',
+    chainNoData: 'Chain integrity will appear after the next measurement.',
+    chainDetailsTitle: 'Reference hashes and how to verify them yourself',
+    chainDetailsHow: 'Run the commands below in your own node\'s console (or raven-cli) and compare. A different value means your node is on a different chain.',
+    chainNote: '<b>Note</b> · This panel shows what <b>one operator-run full node</b> sees; it does not vouch for other nodes or the whole network. The reference hashes are what the operator\'s v4.8.0 node reports and <b>have not yet been cross-checked against an external explorer</b>, which is why they are published for anyone to verify on their own node. Most forks are 1-block orphans that occur routinely in mining; "invalid" means branches this node rejected for breaking the rules.',
     patchNote: '<b>Note</b> · This counts only <b>observed nodes</b> — those the crawler could connect to — not every node. The version string (user agent) can be changed by operators, so treat it as a <b>hint</b>; it does not guarantee a node\'s real security state.<br><b>Classification</b> · Based on the 2Miners notice and the Ravencoin v4.8.0 release notes. v4.8.0+ fixes both the KAWPOW header-validation flaw and the asset-quantity overflow; 4.6.1.1-hf1 fixes only header validation; 4.7.0 fixes only the overflow (classified as "Needs update"). Versions not confirmed as official releases (5.x, rc, etc.) are "Test / unofficial".',
     myNodeTitle: 'Check My Node',
     myNodeDesc: 'Enter your node\'s IP to check whether it was reachable in this measurement.',
@@ -522,6 +594,7 @@ function setLanguage(lang){
     renderSimple('versionList', lastData.versions, 'var(--coral)');
     checkStaleness(lastData.generated_at);
     renderPatch(lastData, lastPatchHistory);
+    renderChain(lastData);
   }
   if(lastHistory){
     renderTrendChart(lastHistory);
@@ -1066,6 +1139,88 @@ function renderPatchTrend(history){
     <div class="trend-axis"><span>${escHtml(first.d)} · ${first.v.toFixed(1)}%</span><span>0–100%</span><span>${escHtml(last.d)} · ${last.v.toFixed(1)}%</span></div>`;
 }
 
+// ── 체인 정합성 ────────────────────────────────────────────
+function renderChain(data){
+  const el = document.getElementById('chainPanel');
+  if(!el) return;
+  const cs = data && data.chain_status;
+  if(!cs){ el.innerHTML = `<div class="state">${t('chainNoData')}</div>`; return; }
+
+  let s = cs, banner = '';
+  if(!cs.ok){
+    const why = t('chainWhy', cs.error);
+    if(cs.last_ok){
+      s = cs.last_ok;
+      banner = `<div class="patch-fallback">⚠ ${t('chainFail', escHtml(why), s.checked_at ? fmtTime(s.checked_at) : t('noInfo'))}</div>`;
+    }else{
+      el.innerHTML = `<div class="patch-fallback">⚠ ${t('chainFailNone', escHtml(why))}</div><div class="patch-note">${t('chainNote')}</div>`;
+      return;
+    }
+  }
+
+  const checkedMs = s.checked_at ? Date.parse(s.checked_at) : NaN;
+  const tipMs = s.tip_time ? Date.parse(s.tip_time) : NaN;
+  const ageSec = (isFinite(checkedMs) && isFinite(tipMs)) ? Math.max(0, (checkedMs - tipMs) / 1000) : null;
+  const tipCls = ageSec == null ? 'na' : ageSec < 900 ? 'good' : ageSec < 3600 ? 'warn' : 'bad';   // 레이븐 목표 블록 간격은 약 1분
+
+  const cps = s.checkpoints || {};
+  const cpVals = Object.values(cps).map(c => c.match);
+  const cpCls = !cpVals.length || cpVals.some(v => v == null) ? 'na' : cpVals.every(v => v === true) ? 'good' : 'bad';
+  const cpTxt = cpCls === 'good' ? t('cpOk') : cpCls === 'bad' ? t('cpBad') : t('cpNa');
+
+  const tips = s.chain_tips || {};
+  const forkCls = (tips.invalid > 0 || tips.crossing_incident > 0) ? 'bad' : (tips.recent_deep_forks > 0 ? 'warn' : 'good');
+
+  const tf = s.transfer_overflow;
+  const tfCls = !tf ? 'na' : tf.status === 'active' ? 'good' : 'warn';
+  const tfTxt = !tf ? t('cpNa') : tf.status === 'active' ? t('chainSoftActive', tf.since) : t('chainSoftOther', escHtml(tf.status));
+
+  const hashRows = Object.keys(cps).sort().map(h => `
+    <div class="chain-hash"><span>getblockhash ${escHtml(h)}</span>${escHtml(cps[h].expected)}</div>`).join('');
+
+  el.innerHTML = `
+    ${banner}
+    <div class="chain-grid">
+      <div class="chain-card ${s.synced ? 'good' : 'warn'}">
+        <div class="c-label">${t('chainHeight')}</div>
+        <div class="c-val">${Number(s.height).toLocaleString()}</div>
+        <div class="c-sub">${t('chainSynced', Number(s.sync_pct).toFixed(2), s.synced)}</div>
+      </div>
+      <div class="chain-card ${tipCls}">
+        <div class="c-label">${t('chainTip')}</div>
+        <div class="c-val">${ageSec == null ? '—' : t('chainAgo', ageSec)}</div>
+        <div class="c-sub">${s.tip_time ? t('chainTipSub', fmtTime(s.tip_time)) : ''}</div>
+      </div>
+      <div class="chain-card ${cpCls}">
+        <div class="c-label">${t('chainCheckpoint')}</div>
+        <div class="c-val">${cpTxt}</div>
+        <div class="c-sub">${t('cpSub')}</div>
+      </div>
+      <div class="chain-card ${forkCls}">
+        <div class="c-label">${t('chainForks')}</div>
+        <div class="c-val">${Number(tips.invalid || 0).toLocaleString()}</div>
+        <div class="c-sub">${t('chainForksSub', tips.crossing_incident || 0, tips.recent_deep_forks || 0, tips.recent_window || 1000)}</div>
+      </div>
+      <div class="chain-card ${tfCls}">
+        <div class="c-label">${t('chainSoft')}</div>
+        <div class="c-val" style="font-size:15px">${tfTxt}</div>
+      </div>
+      <div class="chain-card plain">
+        <div class="c-label">${t('chainNode')}</div>
+        <div class="c-val">${escHtml(s.node_version || '—')}</div>
+        <div class="c-sub">${s.connections != null ? t('chainNodeSub', Number(s.connections)) : ''}</div>
+      </div>
+    </div>
+    <div class="health-ref">${s.checked_at ? t('chainChecked', fmtTime(s.checked_at)) : ''}</div>
+    <details class="chain-details">
+      <summary>${t('chainDetailsTitle')}</summary>
+      <div style="margin:6px 0">${t('chainDetailsHow')}</div>
+      ${hashRows}
+    </details>
+    <div class="patch-note">${t('chainNote')}</div>
+  `;
+}
+
 async function loadPatchHistory(){
   try{
     const r = await fetch('data/patch_history.json?t=' + Date.now(), {cache:'no-store'});
@@ -1090,6 +1245,7 @@ async function load(){
     checkStaleness(data.generated_at);
     renderHealth(data.network_health, data.total_nodes);
     renderPatch(data, lastPatchHistory);
+    renderChain(data);
 
     renderCountries(data.countries);
     renderSimple('ispList', data.isps, 'var(--blue)');
@@ -1101,7 +1257,7 @@ async function load(){
   }catch(e){
     document.getElementById('totalNum').textContent = t('errorLabel');
     document.getElementById('lastUpdate').textContent = t('loadFailedPrefix') + e.message;
-    ['countryList','ispList','versionList','healthPanel','patchPanel'].forEach(id=>{
+    ['countryList','ispList','versionList','healthPanel','patchPanel','chainPanel'].forEach(id=>{
       document.getElementById(id).innerHTML = `<div class="state err">${t('loadError')}</div>`;
     });
     document.getElementById('searchResult').innerHTML = `<div class="search-hint">${t('searchLoadFailed')}</div>`;
