@@ -206,6 +206,23 @@
   @media (max-width:640px){
     .node-card-meta{padding-left:0;}
   }
+  .nt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .nt-range{display:flex;gap:6px;}
+  .nt-range button{background:none;border:1px solid var(--border);color:var(--text-mute);border-radius:999px;font-size:12px;padding:3px 11px;cursor:pointer;font-family:inherit;}
+  .nt-range button.on{color:var(--gold);border-color:var(--gold);font-weight:700;}
+  .nt-range button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  .nt-sum{font-size:12.5px;color:var(--text-mute);line-height:1.6;}
+  .nt-sum b{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--text);font-size:20px;margin-right:6px;}
+  .nt-sum .up{color:var(--good);} .nt-sum .dn{color:var(--coral);}
+  .nt-sec{font-size:12.5px;color:var(--text-mute);margin:18px 0 8px;}
+  .nt-row{display:grid;grid-template-columns:minmax(110px,1.7fr) .8fr .8fr .8fr 84px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .nt-row.hd{font-size:11.5px;color:var(--text-dim);padding-top:0;}
+  .nt-row .c{display:flex;align-items:center;gap:8px;min-width:0;} .nt-row .c span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .nt-row .n{font-family:'IBM Plex Mono',monospace;text-align:right;}
+  .nt-row .up{color:var(--good);} .nt-row .dn{color:var(--coral);} .nt-row .eq{color:var(--text-mute);} .nt-row .na{color:var(--text-dim);}
+  .nt-spark{width:84px;height:20px;display:block;}
+  .nt-note{font-size:11.5px;color:var(--text-dim);line-height:1.6;margin-top:12px;}
+  @media (max-width:640px){ .nt-row{grid-template-columns:minmax(90px,1.8fr) 34px 38px 38px 56px;gap:6px;font-size:12px;} .nt-row .n .na{display:none;} .nt-spark{width:56px;} }
   .skeleton{background:linear-gradient(90deg,var(--panel-2) 25%,var(--skel) 37%,var(--panel-2) 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;border-radius:6px;height:12px;margin:8px 0;}
   @keyframes sk{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
   footer{margin-top:8px;font-size:11.5px;color:var(--text-dim);text-align:center;line-height:1.7;}
@@ -389,6 +406,10 @@
     <div id="countryList"><div class="skeleton" style="width:100%"></div><div class="skeleton" style="width:90%"></div></div>
   </div>
   <div class="panel">
+    <h2><span class="dot"></span><span data-i18n="ntTitle">노드 수·국가 추이</span> <span class="health-sub" data-i18n="ntSub">(날짜별 · 한국시간)</span></h2>
+    <div id="nodeTrend"><div class="skeleton" style="width:100%"></div><div class="skeleton" style="width:90%"></div></div>
+  </div>
+  <div class="panel">
     <h2><span class="dot"></span><span data-i18n="mapTitle">세계지도로 보기</span></h2>
     <div class="map-wrap">
       <svg id="worldSvg" viewBox="30.767 241.591 784.077 458.627" class="world-svg" preserveAspectRatio="xMidYMid meet">
@@ -454,6 +475,10 @@
         <code>data/mining_history.json</code>
         <span class="api-desc" data-i18n-html="apiMiningDesc">날짜별(한국시간) 채굴 집중도 요약 (1위·상위3 점유율, 나카모토 계수, 하루 1건)</span>
       </div>
+      <div class="api-endpoint">
+        <code>data/node_history.json</code>
+        <span class="api-desc" data-i18n-html="apiNodeHistDesc">날짜별(한국시간) 총 노드 수와 국가별 노드 수 (하루 1건, 그날의 최소·최대 총계 포함)</span>
+      </div>
     </div>
 
     <button id="downloadCsvBtn" class="csv-btn" data-i18n="csvBtn">⬇ 현재 노드 목록 CSV로 다운로드</button>
@@ -472,6 +497,15 @@
 <script>
 const I18N = {
   ko: {
+    ntTitle:'노드 수·국가 추이', ntSub:'(날짜별 · 한국시간)', ntR30:'30일', ntR90:'90일', ntRAll:'전체',
+    ntNow:'현재', ntVs7:(d)=> d===null ? '7일 전 비교 자료 없음' : '7일 전 대비 ' + (d>0?'+':'') + d,
+    ntMinMax:(a,b)=>`기간 중 하루 측정 범위 ${a}~${b}개 (음영)`,
+    ntNoData:'날짜별 기록이 아직 충분하지 않습니다. 측정이 며칠 쌓이면 그래프가 나타나요.',
+    ntCountryTitle:'국가별 변화 (상위 8개국)', ntColCountry:'국가', ntColNow:'현재', ntCol7:'7일', ntCol30:'30일', ntColTrend:'추세',
+    ntCollecting:(d,n)=>`국가별 기록은 ${d}부터 쌓이는 중이라 현재 ${n}일치입니다. 7일·30일 변화는 해당 기간이 쌓이면 표시됩니다.`,
+    ntCountryNone:'국가별 기록이 아직 없습니다. 다음 측정부터 쌓입니다.',
+    ntNote:'크롤러가 접속에 성공한 "도달 가능 노드" 수이며 실제 전체 노드 수가 아닙니다. 측정 시점의 접속률에 따라 하루 안에서도 오르내리므로, 하루 단위로는 변동이 큰 것이 정상입니다. 변화 열은 그날 마지막 측정값끼리 비교합니다.',
+    apiNodeHistDesc:'날짜별(한국시간) 총 노드 수와 국가별 노드 수 (하루 1건, 그날의 최소·최대 총계 포함)',
     themeToLight:'☀ 라이트', themeToDark:'☾ 다크', themeAria:'화면 테마 전환 (라이트/다크)',
     subtitle: '국가별 실시간 레이븐코인 노드 분포 · 자체 크롤러로 직접 측정',
     heroLabel: '전 세계 도달 가능 노드 수',
@@ -596,6 +630,15 @@ const I18N = {
     trendLoadFailed: '추이 데이터를 불러오지 못했습니다.',
   },
   en: {
+    ntTitle:'Node count & country trends', ntSub:'(daily · KST)', ntR30:'30d', ntR90:'90d', ntRAll:'All',
+    ntNow:'Now', ntVs7:(d)=> d===null ? 'No data for 7-day comparison' : 'vs 7 days ago ' + (d>0?'+':'') + d,
+    ntMinMax:(a,b)=>`Range of measurements within a day: ${a}–${b} nodes (shaded)`,
+    ntNoData:'Not enough daily records yet. The chart appears after a few days of measurements.',
+    ntCountryTitle:'Changes by country (top 8)', ntColCountry:'Country', ntColNow:'Now', ntCol7:'7d', ntCol30:'30d', ntColTrend:'Trend',
+    ntCollecting:(d,n)=>`Per-country records started on ${d} (${n} day(s) so far). 7-day and 30-day changes appear once that much history exists.`,
+    ntCountryNone:'No per-country records yet. They start with the next measurement.',
+    ntNote:'These are "reachable nodes" the crawler connected to, not the true total number of nodes. Counts move up and down within a day depending on connection success, so large day-to-day swings are normal. Change columns compare the last measurement of each day.',
+    apiNodeHistDesc:'Daily (KST) total node count and per-country node counts (one entry per day, with that day\'s min/max total)',
     themeToLight:'☀ Light', themeToDark:'☾ Dark', themeAria:'Switch color theme (light/dark)',
     subtitle: 'Live Ravencoin node distribution by country · measured by our own crawler',
     heroLabel: 'Total reachable nodes worldwide',
@@ -783,6 +826,7 @@ function setLanguage(lang){
     renderChain(lastData);
     renderMining(lastData, lastMiningHistory);
     renderHome(lastData);
+    if(lastNodeHistory) renderNodeTrend(lastNodeHistory);
   }
   if(lastHistory){
     renderTrendChart(lastHistory);
@@ -1562,6 +1606,106 @@ async function loadMiningHistory(){
   if(lastData) renderMining(lastData, lastMiningHistory);
 }
 
+// ── 노드 수·국가 추이 (node_history.json) ──
+let lastNodeHistory = null;
+let nodeTrendRange = 90;   // 일 (0 = 전체)
+function dayNum(d){ const [y,m,dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd) / 86400000; }
+function ntCountryName(code){
+  const hit = ((lastData && lastData.countries) || []).find(c => (c.code || '').toLowerCase() === code);
+  if(hit && hit.name) return hit.name;
+  try { return new Intl.DisplayNames([currentLang === 'en' ? 'en' : 'ko'], {type:'region'}).of(code.toUpperCase()) || code.toUpperCase(); }
+  catch(e){ return code.toUpperCase(); }
+}
+function ntBaseline(rows, lastDay, days){
+  let base = null;
+  for(const r of rows){ if(dayNum(r.d) <= lastDay - days) base = r; else break; }
+  return base;
+}
+function ntDelta(cls, v){
+  if(v === null) return '<span class="n na">—</span>';
+  return `<span class="n ${v > 0 ? 'up' : v < 0 ? 'dn' : 'eq'}">${v > 0 ? '+' : ''}${v}</span>`;
+}
+function ntSpark(vals){
+  if(vals.length < 2) return '<svg class="nt-spark" viewBox="0 0 84 20"></svg>';
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => `${(2 + i * 80 / (vals.length - 1)).toFixed(1)},${(hi === lo ? 10 : 18 - (v - lo) / span * 16).toFixed(1)}`).join(' ');
+  return `<svg class="nt-spark" viewBox="0 0 84 20" preserveAspectRatio="none"><polyline points="${pts}" fill="none" style="stroke:var(--gold)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderNodeTrend(history){
+  const el = document.getElementById('nodeTrend');
+  if(!el) return;
+  const all = (Array.isArray(history) ? history : []).filter(r => r && r.d && Number.isFinite(r.total) && r.total > 0);
+  if(all.length < 2){ el.innerHTML = `<div class="state">${escHtml(t('ntNoData'))}</div>`; return; }
+  const lastDay = dayNum(all[all.length - 1].d);
+  const rows = nodeTrendRange ? all.filter(r => dayNum(r.d) >= lastDay - nodeTrendRange) : all;
+  const last = rows[rows.length - 1];
+
+  // 총계 그래프 (날짜 간격을 그대로 반영, 하루 안 최소~최대는 음영)
+  const W = 860, H = 150, padX = 6, padY = 10;
+  const d0 = dayNum(rows[0].d), span = Math.max(lastDay - d0, 1);
+  const lo = Math.min(...rows.map(r => Math.min(r.min ?? r.total, r.total)));
+  const hi = Math.max(...rows.map(r => Math.max(r.max ?? r.total, r.total)));
+  const yr = Math.max(hi - lo, 1);
+  const x = r => padX + (dayNum(r.d) - d0) / span * (W - padX * 2);
+  const y = v => padY + (H - padY * 2) * (1 - (v - lo) / yr);
+  const upper = rows.map((r, i) => (i ? 'L' : 'M') + x(r).toFixed(1) + ' ' + y(r.max ?? r.total).toFixed(1)).join(' ');
+  const lower = rows.slice().reverse().map(r => 'L' + x(r).toFixed(1) + ' ' + y(r.min ?? r.total).toFixed(1)).join(' ');
+  const line = rows.map((r, i) => (i ? 'L' : 'M') + x(r).toFixed(1) + ' ' + y(r.total).toFixed(1)).join(' ');
+  const b7 = ntBaseline(all, lastDay, 7);
+  const d7 = b7 ? last.total - b7.total : null;
+  const dCls = d7 === null ? 'eq' : d7 > 0 ? 'up' : d7 < 0 ? 'dn' : 'eq';
+
+  const btn = (v, key) => `<button type="button" data-range="${v}" class="${nodeTrendRange === v ? 'on' : ''}">${escHtml(t(key))}</button>`;
+  let html = `
+    <div class="nt-top">
+      <div class="nt-sum"><b>${last.total.toLocaleString()}</b>${escHtml(t('ntNow'))} · <span class="${dCls}">${escHtml(t('ntVs7', d7))}</span><br>${escHtml(t('ntMinMax', lo, hi))}</div>
+      <div class="nt-range" role="group">${btn(30, 'ntR30')}${btn(90, 'ntR90')}${btn(0, 'ntRAll')}</div>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" class="trend-svg" style="height:150px" preserveAspectRatio="none" role="img" aria-label="${escHtml(t('ntTitle'))}">
+      <path d="${upper} ${lower} Z" style="fill:var(--gold);fill-opacity:0.16" stroke="none"/>
+      <path d="${line}" fill="none" style="stroke:var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="trend-axis"><span>${escHtml(rows[0].d)} · ${rows[0].total}</span><span>${lo}–${hi}</span><span>${escHtml(last.d)} · ${last.total}</span></div>`;
+
+  // 국가별 표
+  const cRows = all.filter(r => r.countries && typeof r.countries === 'object');
+  html += `<div class="nt-sec">${escHtml(t('ntCountryTitle'))}</div>`;
+  if(!cRows.length){
+    html += `<div class="state">${escHtml(t('ntCountryNone'))}</div>`;
+  }else{
+    const cur = cRows[cRows.length - 1];
+    const top = Object.entries(cur.countries).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+    const inRange = cRows.filter(r => dayNum(r.d) >= lastDay - (nodeTrendRange || 99999));
+    const tot = Object.values(cur.countries).reduce((a, b) => a + b, 0) || 1;
+    const dv = (code, days) => { const b = ntBaseline(cRows, dayNum(cur.d), days); return b ? (cur.countries[code] || 0) - (b.countries[code] || 0) : null; };
+    html += `<div class="nt-row hd"><span>${escHtml(t('ntColCountry'))}</span><span class="n">${escHtml(t('ntColNow'))}</span><span class="n">${escHtml(t('ntCol7'))}</span><span class="n">${escHtml(t('ntCol30'))}</span><span>${escHtml(t('ntColTrend'))}</span></div>`;
+    html += top.map(([code, n]) => `
+      <div class="nt-row">
+        <span class="c">${flagHtml(code)}<span class="nm">${escHtml(ntCountryName(code))}</span></span>
+        <span class="n">${n} <span class="na">(${(n / tot * 100).toFixed(0)}%)</span></span>
+        ${ntDelta('', dv(code, 7))}${ntDelta('', dv(code, 30))}
+        ${ntSpark(inRange.map(r => r.countries[code] || 0))}
+      </div>`).join('');
+    const spanDays = dayNum(cur.d) - dayNum(cRows[0].d) + 1;
+    if(spanDays < 31) html += `<div class="nt-note">${escHtml(t('ntCollecting', cRows[0].d, cRows.length))}</div>`;
+  }
+  html += `<div class="nt-note">${escHtml(t('ntNote'))}</div>`;
+  el.innerHTML = html;
+  el.querySelectorAll('.nt-range button').forEach(b => b.addEventListener('click', () => {
+    nodeTrendRange = Number(b.getAttribute('data-range'));
+    renderNodeTrend(lastNodeHistory);
+  }));
+}
+async function loadNodeHistory(){
+  try{
+    const r = await fetch('data/node_history.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const h = await r.json();
+    lastNodeHistory = Array.isArray(h) ? h : [];
+  }catch(e){ lastNodeHistory = []; }
+  renderNodeTrend(lastNodeHistory);
+}
+
 async function loadPatchHistory(){
   try{
     const r = await fetch('data/patch_history.json?t=' + Date.now(), {cache:'no-store'});
@@ -1589,6 +1733,7 @@ async function load(){
     renderChain(data);
     renderMining(data, lastMiningHistory);
     renderHome(data);
+    if(lastNodeHistory) renderNodeTrend(lastNodeHistory);
 
     renderCountries(data.countries);
     renderSimple('ispList', data.isps, 'var(--blue)');
@@ -1618,6 +1763,7 @@ async function load(){
 load();
 loadPatchHistory();
 loadMiningHistory();
+loadNodeHistory();
 </script>
 
 <!-- 방문자 통계 (GoatCounter) — 통계는 ravencoin-nodes.goatcounter.com 대시보드에서만 확인, 화면에는 아무것도 표시되지 않음 -->
