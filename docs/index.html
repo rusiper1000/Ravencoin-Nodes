@@ -200,6 +200,44 @@
   .patch-fallback{font-size:12px;color:var(--gold);background:rgba(227,179,65,0.08);border:1px solid rgba(227,179,65,0.3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5;}
   .patch-note{font-size:11.5px;color:var(--text-dim);line-height:1.65;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
   .patch-note b{color:var(--text-mute);font-weight:500;}
+  /* ── 탭 / 홈 / 채굴 ── */
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin:-8px 0 20px;padding-bottom:2px;border-bottom:1px solid var(--border);-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tabs a{flex:0 0 auto;padding:10px 14px;font-size:13.5px;color:var(--text-mute);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;}
+  .tabs a:hover{color:var(--text);}
+  .tabs a.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:500;}
+  .tab-section{display:none;}
+  .tab-section.active{display:block;}
+  .home-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  .home-card{display:block;text-decoration:none;color:inherit;background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:14px 14px 12px;border-top:3px solid var(--text-dim);transition:border-color .15s,transform .15s;}
+  .home-card:hover{border-color:var(--gold);transform:translateY(-1px);}
+  .home-card .h-l{font-size:11.5px;color:var(--text-mute);margin-bottom:7px;}
+  .home-card .h-v{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:500;line-height:1.15;}
+  .home-card .h-s{font-size:11px;color:var(--text-dim);margin-top:6px;line-height:1.45;}
+  .home-card.good{border-top-color:#7CC576;} .home-card.good .h-v{color:#7CC576;}
+  .home-card.warn{border-top-color:var(--gold);} .home-card.warn .h-v{color:var(--gold);}
+  .home-card.bad{border-top-color:var(--coral);} .home-card.bad .h-v{color:var(--coral);}
+  .home-card.na .h-v{color:var(--text-mute);}
+  .home-hint{font-size:11.5px;color:var(--text-dim);margin-top:12px;line-height:1.6;}
+  .mine-hero{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+  .mine-big{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:500;line-height:1;}
+  .mine-big.good{color:#7CC576;} .mine-big.warn{color:var(--gold);} .mine-big.bad{color:var(--coral);}
+  .mine-alert{font-size:12.5px;color:var(--coral);background:rgba(226,100,90,0.08);border:1px solid rgba(226,100,90,0.35);border-radius:8px;padding:9px 12px;margin-bottom:14px;line-height:1.55;}
+  .mine-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+  .mine-row{display:grid;grid-template-columns:minmax(120px,1.4fr) 1fr 52px 56px;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;}
+  .mine-grid .chain-card.plain .c-val{font-size:20px;}
+  .mine-row .who{overflow:hidden;}
+  .mine-row .who b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mine-row .who i{display:block;font-style:normal;font-size:11px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mine-row .bar-track{height:8px;}
+  .mine-row .cnt{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text-mute);}
+  .mine-row .pc{text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px;}
+  @media (max-width:640px){
+    .home-grid{grid-template-columns:1fr 1fr;} .home-card .h-v{font-size:20px;}
+    .mine-big{font-size:38px;} .mine-grid{grid-template-columns:1fr 1fr;}
+    .mine-row{grid-template-columns:1fr 52px 50px;} .mine-row .bar-track{grid-column:1 / -1;order:5;}
+    .mine-row .cnt{display:none;}
+  }
   /* ── 체인 정합성 패널 ── */
   .chain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
   .chain-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;border-top:3px solid var(--text-dim);}
@@ -253,11 +291,20 @@
     </div>
   </div>
 
+  <nav id="tabNav" class="tabs" aria-label="menu">
+    <a href="#home" data-tab="home" data-i18n="tabHome">홈</a>
+    <a href="#health" data-tab="health" data-i18n="tabHealth">네트워크 건강</a>
+    <a href="#mining" data-tab="mining" data-i18n="tabMining">채굴</a>
+    <a href="#nodes" data-tab="nodes" data-i18n="tabNodes">노드 분포</a>
+    <a href="#data" data-tab="data" data-i18n="tabData">내 노드·데이터</a>
+  </nav>
+
   <div id="staleBanner" class="stale-banner" style="display:none;">
     <span class="stale-icon">⚠</span>
     <span id="staleText"></span>
   </div>
 
+  <section class="tab-section" data-tab="home">
   <div class="hero">
     <div>
       <div class="hero-label" data-i18n="heroLabel">전 세계 도달 가능 노드 수</div>
@@ -268,32 +315,44 @@
       <div><span data-i18n="lastUpdateLabel">마지막 측정:</span> <span id="lastUpdate">불러오는 중…</span></div>
     </div>
   </div>
-
   <div class="panel">
-    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="healthTitle">네트워크 건강도</span> <span class="health-sub" data-i18n="healthSub">(자체 측정 기준 — 외부 API 미사용)</span></h2>
-    <div id="healthPanel"><div class="skeleton" style="width:100%"></div></div>
+    <h2><span class="dot"></span><span data-i18n="homeTitle">한눈에 보기</span></h2>
+    <div id="homeCards" class="home-grid"><div class="skeleton" style="width:100%"></div></div>
+    <div class="home-hint" data-i18n="homeHint">카드를 누르면 자세한 화면으로 이동합니다. 모든 수치는 자체 측정값이며, 관측된 노드와 운영자 풀노드 1대 기준입니다.</div>
   </div>
-
-  <div class="panel">
-    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="patchTitle">노드 패치 현황</span> <span class="health-sub" data-i18n="patchSub">(관측된 노드 기준)</span></h2>
-    <div id="patchPanel"><div class="skeleton" style="width:100%"></div></div>
-  </div>
-
-  <div class="panel">
-    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="chainTitle">체인 정합성</span> <span class="health-sub" data-i18n="chainSub">(운영자 풀노드 1대 기준)</span></h2>
-    <div id="chainPanel"><div class="skeleton" style="width:100%"></div></div>
-  </div>
-
   <div class="panel">
     <h2><span class="dot"></span><span data-i18n="trendTitle">네트워크 추이</span></h2>
     <div id="trendChart"><div class="skeleton" style="width:100%"></div></div>
   </div>
+  </section>
 
+  <section class="tab-section" data-tab="health">
+  <div class="panel">
+    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="healthTitle">네트워크 건강도</span> <span class="health-sub" data-i18n="healthSub">(자체 측정 기준 — 외부 API 미사용)</span></h2>
+    <div id="healthPanel"><div class="skeleton" style="width:100%"></div></div>
+  </div>
+  <div class="panel">
+    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="patchTitle">노드 패치 현황</span> <span class="health-sub" data-i18n="patchSub">(관측된 노드 기준)</span></h2>
+    <div id="patchPanel"><div class="skeleton" style="width:100%"></div></div>
+  </div>
+  <div class="panel">
+    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="chainTitle">체인 정합성</span> <span class="health-sub" data-i18n="chainSub">(운영자 풀노드 1대 기준)</span></h2>
+    <div id="chainPanel"><div class="skeleton" style="width:100%"></div></div>
+  </div>
+  </section>
+
+  <section class="tab-section" data-tab="mining">
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--gold)"></span><span data-i18n="miningTitle">채굴 집중도</span> <span class="health-sub" data-i18n="miningSub">(풀노드가 읽은 최근 블록 기준)</span></h2>
+    <div id="miningPanel"><div class="skeleton" style="width:100%"></div></div>
+  </div>
+  </section>
+
+  <section class="tab-section" data-tab="nodes">
   <div class="panel">
     <h2><span class="dot"></span><span data-i18n="countryTitle">국가별 노드 분포</span></h2>
     <div id="countryList"><div class="skeleton" style="width:100%"></div><div class="skeleton" style="width:90%"></div></div>
   </div>
-
   <div class="panel">
     <h2><span class="dot"></span><span data-i18n="mapTitle">세계지도로 보기</span></h2>
     <div class="map-wrap">
@@ -321,25 +380,19 @@
     </div>
     <div class="map-caption" data-i18n="mapCaption">World map: Al MacDonald (Wikimedia Commons), edited by Fritz Lekschas — CC BY-SA 3.0 · 점 하나 = 도달 가능한 노드 1개</div>
   </div>
-
-  <div class="grid2">
-    <div class="panel">
-      <h2><span class="dot" style="background:var(--blue)"></span>ISP TOP 15</h2>
-      <div id="ispList"><div class="skeleton" style="width:100%"></div></div>
-    </div>
-    <div class="panel">
-      <h2><span class="dot" style="background:var(--coral)"></span><span data-i18n="versionTitle">클라이언트 버전 분포</span></h2>
-      <div id="versionList"><div class="skeleton" style="width:100%"></div></div>
-    </div>
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--blue)"></span>ISP TOP 15</h2>
+    <div id="ispList"><div class="skeleton" style="width:100%"></div></div>
   </div>
+  </section>
 
+  <section class="tab-section" data-tab="data">
   <div class="panel">
     <h2><span class="dot" style="background:var(--gold)"></span><span data-i18n="myNodeTitle">내 노드 확인하기</span></h2>
     <div class="search-note" data-i18n="myNodeDesc">내 노드의 IP를 입력하면, 이번 측정에서 도달 가능한 노드로 잡혔는지 확인할 수 있습니다.</div>
     <input id="ipSearch" class="search-box" type="text" data-i18n-placeholder="myNodePlaceholder" placeholder="예: 154.38.163.235 (IP 일부만 입력해도 검색됨)" autocomplete="off">
     <div id="searchResult"></div>
   </div>
-
   <div class="panel">
     <h2><span class="dot" style="background:var(--blue)"></span><span data-i18n="apiTitle">데이터 & API</span></h2>
     <div class="search-note" data-i18n="apiDesc">
@@ -362,11 +415,16 @@
         <code>data/patch_history.json</code>
         <span class="api-desc" data-i18n-html="apiPatchDesc">날짜별(한국시간) 패치 현황 요약 (하루 1건, 그날의 마지막 측정값)</span>
       </div>
+      <div class="api-endpoint">
+        <code>data/mining_history.json</code>
+        <span class="api-desc" data-i18n-html="apiMiningDesc">날짜별(한국시간) 채굴 집중도 요약 (1위·상위3 점유율, 나카모토 계수, 하루 1건)</span>
+      </div>
     </div>
 
     <button id="downloadCsvBtn" class="csv-btn" data-i18n="csvBtn">⬇ 현재 노드 목록 CSV로 다운로드</button>
     <div id="csvHint" class="search-hint"></div>
   </div>
+  </section>
 
   <footer>
     Made by 타락천사 (<a href="https://github.com/rusiper1000" target="_blank" rel="noopener">@rusiper1000</a>)<br>
@@ -393,6 +451,7 @@ const I18N = {
     patchTitle: '노드 패치 현황',
     patchSub: '(관측된 노드 기준)',
     apiPatchDesc: '날짜별(한국시간) 패치 현황 요약 (하루 1건, 그날의 마지막 측정값). 개별 IP는 포함하지 않습니다.',
+    apiMiningDesc: '날짜별(한국시간) 채굴 집중도 요약 (1위·상위3 점유율, 나카모토 계수, 하루 1건).',
     patchBigLabel: '패치된 노드 비율 (v4.8.0 이상)',
     patchBasis: (n, total) => `관측된 노드 ${total.toLocaleString()}개 중 ${n.toLocaleString()}개`,
     patchStLong: (k) => ({patched:'패치됨 (v4.8.0 이상)', partial:'부분 패치 (4.6.1.1-hf1)', outdated:'업데이트 필요', test:'테스트·비공식', unknown:'판별 불가'})[k],
@@ -405,6 +464,40 @@ const I18N = {
     patchFallback: (d) => `이번 수집에서 노드를 확인하지 못해, 마지막으로 정상 수집된 값(${d})을 표시합니다. 0으로 보지 마세요.`,
     patchNoData: '패치 현황은 다음 측정부터 표시됩니다.',
     chainTitle: '체인 정합성',
+    tabHome: '홈', tabHealth: '네트워크 건강', tabMining: '채굴', tabNodes: '노드 분포', tabData: '내 노드·데이터',
+    homeTitle: '한눈에 보기',
+    homeHint: '카드를 누르면 자세한 화면으로 이동합니다. 모든 수치는 자체 측정값이며, 관측된 노드와 운영자 풀노드 1대 기준입니다.',
+    homePatch: '패치된 노드 비율',
+    homePatchSub: (n, total) => `관측된 노드 ${total.toLocaleString()}개 중 ${n.toLocaleString()}개 (v4.8.0 이상)`,
+    homeChain: '체인 정합성',
+    homeChainOk: '정상', homeChainCheck: '점검 필요', homeChainNa: '확인 불가',
+    homeChainSub: (h) => `높이 ${Number(h).toLocaleString()} · 운영자 풀노드 기준`,
+    homeMining: '채굴 1위 점유율',
+    homeMiningSub: (n, hrs) => `블록 50% 초과 최소 주체 ${n}곳 · 최근 ${hrs}`,
+    homeMiningNa: '집계 전',
+    homeNodes: '관측된 노드',
+    homeNodesSub: (c) => `${c}개 국가`,
+    miningTitle: '채굴 집중도',
+    miningSub: '(풀노드가 읽은 최근 블록 기준)',
+    miningBigLabel: (n) => `1위 주체의 블록 점유율 (최근 ${Number(n).toLocaleString()}블록)`,
+    miningAlert: (pct) => `⚠ 한 주체가 최근 블록의 ${pct}%를 만들었습니다. 절반을 넘으면 그 주체의 선택이 체인 재구성 등에 영향을 줄 수 있어 참고용으로 표시합니다.`,
+    miningTop3: '상위 3곳 합계',
+    miningNaka: '50% 초과 최소 주체 수',
+    miningNakaSub: '(나카모토 계수 — 작을수록 집중)',
+    miningGroups: '블록을 만든 주체(주소) 수',
+    miningGroupsSub: (n, h) => `최근 ${Number(n).toLocaleString()}블록 · 약 ${h}시간`,
+    miningHash: '네트워크 해시레이트(추정)',
+    miningHashSub: (a, b) => `최근 120블록 ${a ?? '—'} GH/s · 24시간 ${b ?? '—'} GH/s`,
+    miningOthers: (n) => `그 외 ${n}개 주체`,
+    miningUnit: (b) => `${b.toLocaleString()}블록`,
+    miningTrendTitle: '날짜별 1위 점유율 추이 (%)',
+    miningTrendEmpty: '날짜별 추이는 이틀 이상 데이터가 쌓이면 표시됩니다.',
+    miningRange: (a, b) => `블록 ${Number(a).toLocaleString()} ~ ${Number(b).toLocaleString()}`,
+    miningFail: (why, when) => `이번 집계에서 풀노드 블록을 읽지 못했습니다(${why}). 마지막으로 정상 집계된 값(${when})을 표시합니다. 이상이 없다는 뜻이 아닙니다.`,
+    miningFailNone: (why) => `풀노드 블록을 읽지 못해 집계할 수 없습니다(${why}).`,
+    miningWhy: (code) => ({unreachable:'노드에 연결할 수 없음', auth_failed:'인증 실패', no_cookie:'인증 파일 없음', wrong_chain:'메인넷이 아님', bad_response:'응답 오류', http_error:'응답 오류', rpc_error:'노드 오류', incomplete:'블록 일부를 읽지 못함'})[code] || '확인 불가',
+    miningNoData: '채굴 집중도는 다음 측정부터 표시됩니다.',
+    miningNote: '<b>안내</b> · 블록 수와 수취 주소는 <b>체인에 기록된 확인된 값</b>이고, 외부 채굴 풀 통계를 쓰지 않습니다. 다만 <b>주소 기준</b>이라 한 운영자가 여러 주소를 쓰면 실제 집중도는 더 높을 수 있습니다(하한값). 이름은 운영자가 확인한 것만 붙이며, 없으면 주소와 coinbase 태그만 보여 줍니다. 해시레이트는 노드의 추정치이고 블록 간격에 따라 흔들립니다.',
     chainSub: '(운영자 풀노드 1대 기준)',
     chainHeight: '현재 블록 높이',
     chainSynced: (pct, ok) => ok ? `동기화 완료 (${pct}%)` : `동기화 중 (${pct}%)`,
@@ -481,6 +574,7 @@ const I18N = {
     patchTitle: 'Node Patch Status',
     patchSub: '(observed nodes only)',
     apiPatchDesc: 'Daily (KST) patch-status summary — one entry per day, the last measurement of that day. No individual IPs.',
+    apiMiningDesc: 'Daily (KST) mining-concentration summary (top-1 / top-3 share, Nakamoto coefficient), one entry per day.',
     patchBigLabel: 'Patched nodes (v4.8.0 or later)',
     patchBasis: (n, total) => `${n.toLocaleString()} of ${total.toLocaleString()} observed nodes`,
     patchStLong: (k) => ({patched:'Patched (v4.8.0+)', partial:'Partially patched (4.6.1.1-hf1)', outdated:'Needs update', test:'Test / unofficial', unknown:'Unknown'})[k],
@@ -493,6 +587,40 @@ const I18N = {
     patchFallback: (d) => `No nodes could be confirmed in this run, so the last successful collection (${d}) is shown. Do not read this as zero.`,
     patchNoData: 'Patch status will appear after the next measurement.',
     chainTitle: 'Chain Integrity',
+    tabHome: 'Home', tabHealth: 'Network Health', tabMining: 'Mining', tabNodes: 'Node Map', tabData: 'My Node & Data',
+    homeTitle: 'At a glance',
+    homeHint: 'Tap a card for details. All figures are self-measured, based on observed nodes and one operator-run full node.',
+    homePatch: 'Patched nodes',
+    homePatchSub: (n, total) => `${n.toLocaleString()} of ${total.toLocaleString()} observed nodes (v4.8.0+)`,
+    homeChain: 'Chain integrity',
+    homeChainOk: 'OK', homeChainCheck: 'Needs a look', homeChainNa: 'Unavailable',
+    homeChainSub: (h) => `Height ${Number(h).toLocaleString()} · operator full node`,
+    homeMining: 'Top miner share',
+    homeMiningSub: (n, hrs) => `Fewest entities above 50%: ${n} · last ${hrs}`,
+    homeMiningNa: 'Pending',
+    homeNodes: 'Observed nodes',
+    homeNodesSub: (c) => `${c} countries`,
+    miningTitle: 'Mining Concentration',
+    miningSub: '(from recent blocks read by the full node)',
+    miningBigLabel: (n) => `Top entity's share of blocks (last ${Number(n).toLocaleString()} blocks)`,
+    miningAlert: (pct) => `⚠ One entity produced ${pct}% of recent blocks. Above half, that entity's choices can affect things like chain reorganizations, so this is flagged for reference.`,
+    miningTop3: 'Top 3 combined',
+    miningNaka: 'Fewest entities above 50%',
+    miningNakaSub: '(Nakamoto coefficient — lower means more concentrated)',
+    miningGroups: 'Entities (addresses) that mined blocks',
+    miningGroupsSub: (n, h) => `Last ${Number(n).toLocaleString()} blocks · about ${h} h`,
+    miningHash: 'Network hashrate (estimate)',
+    miningHashSub: (a, b) => `Last 120 blocks ${a ?? '—'} GH/s · 24 h ${b ?? '—'} GH/s`,
+    miningOthers: (n) => `${n} other entities`,
+    miningUnit: (b) => `${b.toLocaleString()} blocks`,
+    miningTrendTitle: 'Top entity share over time (%)',
+    miningTrendEmpty: 'The daily trend appears once two or more days of data have accumulated.',
+    miningRange: (a, b) => `Blocks ${Number(a).toLocaleString()} – ${Number(b).toLocaleString()}`,
+    miningFail: (why, when) => `Could not read blocks from the full node in this run (${why}). Showing the last successful tally (${when}). This does not mean everything is fine.`,
+    miningFailNone: (why) => `Could not read blocks from the full node, so this cannot be tallied (${why}).`,
+    miningWhy: (code) => ({unreachable:'node unreachable', auth_failed:'authentication failed', no_cookie:'auth file missing', wrong_chain:'not mainnet', bad_response:'bad response', http_error:'bad response', rpc_error:'node error', incomplete:'some blocks unreadable'})[code] || 'unavailable',
+    miningNoData: 'Mining concentration will appear after the next measurement.',
+    miningNote: '<b>Note</b> · Block counts and payout addresses are <b>confirmed on-chain values</b>; no external pool statistics are used. Because this is <b>by address</b>, an operator using several addresses can be more concentrated than shown (a lower bound). Names are added only when the operator has verified them; otherwise only the address and coinbase tag are shown. Hashrate is the node\'s estimate and fluctuates with block timing.',
     chainSub: '(one operator-run full node)',
     chainHeight: 'Current block height',
     chainSynced: (pct, ok) => ok ? `Fully synced (${pct}%)` : `Syncing (${pct}%)`,
@@ -591,10 +719,11 @@ function setLanguage(lang){
     renderHealth(lastData.network_health);
     renderCountries(lastData.countries);
     renderSimple('ispList', lastData.isps, 'var(--blue)');
-    renderSimple('versionList', lastData.versions, 'var(--coral)');
     checkStaleness(lastData.generated_at);
     renderPatch(lastData, lastPatchHistory);
     renderChain(lastData);
+    renderMining(lastData, lastMiningHistory);
+    renderHome(lastData);
   }
   if(lastHistory){
     renderTrendChart(lastHistory);
@@ -909,6 +1038,8 @@ function renderMap(nodes, countries){
 function spawnSignal(){
   const layer = document.getElementById('signalLayer');
   if(!layer || mapPoints.length < 2) return;
+  const svgEl = document.getElementById('worldSvg');
+  if(svgEl && svgEl.offsetParent === null) return;   // 지도 탭이 숨겨져 있으면 건너뜀
 
   const a = mapPoints[Math.floor(Math.random() * mapPoints.length)];
   let b = mapPoints[Math.floor(Math.random() * mapPoints.length)];
@@ -1221,6 +1352,151 @@ function renderChain(data){
   `;
 }
 
+// ── 탭 ─────────────────────────────────────────────────────
+const TABS = ['home','health','mining','nodes','data'];
+function currentTab(){
+  const h = (location.hash || '').replace('#','');
+  return TABS.includes(h) ? h : 'home';
+}
+function showTab(){
+  const tab = currentTab();
+  document.querySelectorAll('.tab-section').forEach(el => el.classList.toggle('active', el.dataset.tab === tab));
+  document.querySelectorAll('#tabNav a').forEach(a => a.classList.toggle('active', a.dataset.tab === tab));
+}
+window.addEventListener('hashchange', () => { showTab(); window.scrollTo(0, 0); });
+showTab();
+
+// ── 홈 요약 ────────────────────────────────────────────────
+function homeCard(href, label, value, sub, cls){
+  return `<a class="home-card ${cls}" href="${href}"><div class="h-l">${label}</div><div class="h-v">${value}</div><div class="h-s">${sub || ''}</div></a>`;
+}
+function renderHome(data){
+  const el = document.getElementById('homeCards');
+  if(!el || !data) return;
+  const ps = data.patch_summary;
+  let patchCard;
+  if(ps && ps.total > 0){
+    const pct = ps.patched_pct ?? 0;
+    patchCard = homeCard('#health', t('homePatch'), pct.toFixed(1) + '%', t('homePatchSub', ps.counts.patched, ps.total), pct >= 90 ? 'good' : pct >= 60 ? 'warn' : 'bad');
+  }else{
+    patchCard = homeCard('#health', t('homePatch'), '—', t('patchNoData'), 'na');
+  }
+
+  const cs = data.chain_status;
+  let chainCard;
+  if(cs && cs.ok){
+    const cps = Object.values(cs.checkpoints || {}).map(c => c.match);
+    const tips = cs.chain_tips || {};
+    const fine = cs.synced && cps.length && cps.every(v => v === true) && !tips.invalid && !tips.crossing_incident;
+    chainCard = homeCard('#health', t('homeChain'), fine ? t('homeChainOk') : t('homeChainCheck'), t('homeChainSub', cs.height), fine ? 'good' : 'warn');
+  }else{
+    chainCard = homeCard('#health', t('homeChain'), t('homeChainNa'), cs && cs.last_ok ? t('homeChainSub', cs.last_ok.height) : '', 'na');
+  }
+
+  const ms0 = data.mining_status;
+  const ms = ms0 && (ms0.ok ? ms0 : ms0.last_ok);
+  let miningCard;
+  if(ms && ms.top1_share != null){
+    const top = ms.top1_share;
+    const hrs = ms.span_hours ? Math.round(ms.span_hours) + (currentLang === 'en' ? ' h' : '시간') : '';
+    miningCard = homeCard('#mining', t('homeMining'), top.toFixed(1) + '%', t('homeMiningSub', ms.nakamoto, hrs), top >= 50 ? 'bad' : top >= 33 ? 'warn' : 'good');
+  }else{
+    miningCard = homeCard('#mining', t('homeMining'), t('homeMiningNa'), '', 'na');
+  }
+
+  const nodesCard = homeCard('#nodes', t('homeNodes'), (data.total_nodes ?? 0).toLocaleString(), t('homeNodesSub', (data.countries || []).filter(c => c.name !== '알 수 없음').length), 'plain');
+  el.innerHTML = patchCard + chainCard + miningCard + nodesCard;
+}
+
+// ── 채굴 집중도 ────────────────────────────────────────────
+let lastMiningHistory = null;
+function shortAddr(a){ a = String(a); return a.length > 16 ? a.slice(0, 6) + '…' + a.slice(-4) : a; }
+
+function renderMining(data, history){
+  const el = document.getElementById('miningPanel');
+  if(!el) return;
+  const m0 = data && data.mining_status;
+  if(!m0){ el.innerHTML = `<div class="state">${t('miningNoData')}</div>`; return; }
+  let m = m0, banner = '';
+  if(!m0.ok){
+    const why = t('miningWhy', m0.error);
+    if(m0.last_ok){
+      m = m0.last_ok;
+      banner = `<div class="patch-fallback">⚠ ${t('miningFail', escHtml(why), m.checked_at ? fmtTime(m.checked_at) : t('noInfo'))}</div>`;
+    }else{
+      el.innerHTML = `<div class="patch-fallback">⚠ ${t('miningFailNone', escHtml(why))}</div><div class="patch-note">${t('miningNote')}</div>`;
+      return;
+    }
+  }
+  const top1 = m.top1_share ?? 0;
+  const cls = top1 >= (m.warn_share || 50) ? 'bad' : top1 >= 33 ? 'warn' : 'good';
+  const color = {good:'#7CC576', warn:'var(--gold)', bad:'var(--coral)'}[cls];
+  const hr = m.net_hashrate_ghs || {};
+  const maxShare = Math.max(...(m.groups || []).map(g => g.share), 1);
+
+  const rows = (m.groups || []).map((g, i) => {
+    const name = g.label ? escHtml(g.label) : escHtml(shortAddr(g.address));
+    const subParts = [g.label ? escHtml(shortAddr(g.address)) : null, g.tag ? escHtml(g.tag) : null].filter(Boolean).join(' · ');
+    return `<div class="mine-row">
+      <div class="who" title="${escHtml(g.address)}"><b>${i + 1}. ${name}</b>${subParts ? `<i>${subParts}</i>` : ''}</div>
+      <div class="bar-track"><div class="bar-fill" style="background:${i === 0 ? color : 'var(--blue)'};width:${(g.share / maxShare * 100).toFixed(1)}%"></div></div>
+      <div class="cnt">${t('miningUnit', g.blocks)}</div>
+      <div class="pc">${g.share.toFixed(1)}%</div>
+    </div>`;
+  }).join('') + (m.others ? `<div class="mine-row">
+      <div class="who"><b style="color:var(--text-mute)">${t('miningOthers', m.others.groups)}</b></div>
+      <div class="bar-track"><div class="bar-fill" style="background:var(--text-dim);width:${(m.others.share / maxShare * 100).toFixed(1)}%"></div></div>
+      <div class="cnt">${t('miningUnit', m.others.blocks)}</div>
+      <div class="pc">${m.others.share.toFixed(1)}%</div>
+    </div>` : '');
+
+  let trend = '';
+  const pts = (Array.isArray(history) ? history : []).filter(h => typeof h.top1 === 'number');
+  if(pts.length >= 2){
+    const W = 860, H = 100, x = i => 6 + i * (W - 12) / (pts.length - 1), y = v => 8 + (H - 16) * (1 - v / 100);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.top1).toFixed(1)).join(' ');
+    trend = `<div class="patch-trend"><div class="patch-sec">${t('miningTrendTitle')}</div>
+      <svg viewBox="0 0 ${W} ${H}" class="patch-trend-svg" preserveAspectRatio="none" role="img" aria-label="${escHtml(t('miningTrendTitle'))}">
+        <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="#E2645A" stroke-opacity="0.5" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>
+        <path d="${line}" fill="none" stroke="#E3B341" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="trend-axis"><span>${escHtml(pts[0].d)} · ${pts[0].top1.toFixed(1)}%</span><span>0–100% (${currentLang === 'en' ? 'dashed = 50%' : '점선 = 50%'})</span><span>${escHtml(pts[pts.length - 1].d)} · ${pts[pts.length - 1].top1.toFixed(1)}%</span></div></div>`;
+  }else{
+    trend = `<div class="patch-trend"><div class="patch-sec">${t('miningTrendTitle')}</div><div class="state">${t('miningTrendEmpty')}</div></div>`;
+  }
+
+  el.innerHTML = `
+    ${banner}
+    <div class="mine-hero">
+      <div>
+        <div class="patch-big-label">${t('miningBigLabel', m.window_blocks)}</div>
+        <div class="mine-big ${cls}">${top1.toFixed(1)}%</div>
+      </div>
+      <div class="patch-basis">${t('miningRange', m.from_height, m.to_height)}<br>${m.checked_at ? t('chainChecked', fmtTime(m.checked_at)) : ''}</div>
+    </div>
+    ${m.warning ? `<div class="mine-alert">${t('miningAlert', top1.toFixed(1))}</div>` : ''}
+    <div class="mine-grid">
+      <div class="chain-card plain"><div class="c-label">${t('miningTop3')}</div><div class="c-val">${(m.top3_share ?? 0).toFixed(1)}%</div></div>
+      <div class="chain-card plain"><div class="c-label">${t('miningNaka')}</div><div class="c-val">${m.nakamoto ?? '—'}</div><div class="c-sub">${t('miningNakaSub')}</div></div>
+      <div class="chain-card plain"><div class="c-label">${t('miningGroups')}</div><div class="c-val">${Number(m.groups_total).toLocaleString()}</div><div class="c-sub">${t('miningGroupsSub', m.window_blocks, m.span_hours ?? '—')}</div></div>
+      <div class="chain-card plain"><div class="c-label">${t('miningHash')}</div><div class="c-val">${hr['1440'] != null ? Number(hr['1440']).toLocaleString() + ' GH/s' : '—'}</div><div class="c-sub">${t('miningHashSub', hr['120'], hr['1440'])}</div></div>
+    </div>
+    ${rows}
+    ${trend}
+    <div class="patch-note">${t('miningNote')}</div>
+  `;
+}
+
+async function loadMiningHistory(){
+  try{
+    const r = await fetch('data/mining_history.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const h = await r.json();
+    lastMiningHistory = Array.isArray(h) ? h : [];
+  }catch(e){ lastMiningHistory = []; }
+  if(lastData) renderMining(lastData, lastMiningHistory);
+}
+
 async function loadPatchHistory(){
   try{
     const r = await fetch('data/patch_history.json?t=' + Date.now(), {cache:'no-store'});
@@ -1246,10 +1522,11 @@ async function load(){
     renderHealth(data.network_health, data.total_nodes);
     renderPatch(data, lastPatchHistory);
     renderChain(data);
+    renderMining(data, lastMiningHistory);
+    renderHome(data);
 
     renderCountries(data.countries);
     renderSimple('ispList', data.isps, 'var(--blue)');
-    renderSimple('versionList', data.versions, 'var(--coral)');
 
     allNodes = data.nodes || [];
     renderSearchResult(document.getElementById('ipSearch').value);
@@ -1257,7 +1534,7 @@ async function load(){
   }catch(e){
     document.getElementById('totalNum').textContent = t('errorLabel');
     document.getElementById('lastUpdate').textContent = t('loadFailedPrefix') + e.message;
-    ['countryList','ispList','versionList','healthPanel','patchPanel','chainPanel'].forEach(id=>{
+    ['countryList','ispList','healthPanel','patchPanel','chainPanel','miningPanel','homeCards'].forEach(id=>{
       document.getElementById(id).innerHTML = `<div class="state err">${t('loadError')}</div>`;
     });
     document.getElementById('searchResult').innerHTML = `<div class="search-hint">${t('searchLoadFailed')}</div>`;
@@ -1275,6 +1552,7 @@ async function load(){
 
 load();
 loadPatchHistory();
+loadMiningHistory();
 </script>
 
 <!-- 방문자 통계 (GoatCounter) — 통계는 ravencoin-nodes.goatcounter.com 대시보드에서만 확인, 화면에는 아무것도 표시되지 않음 -->
