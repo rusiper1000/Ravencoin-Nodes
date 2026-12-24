@@ -23,7 +23,7 @@ import urllib.request
 import urllib.error
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # ── 설정 ────────────────────────────────────────────────────────────
 MAX_ROUNDS = 8
@@ -35,6 +35,8 @@ STAGGER_MAX = 0.3
 OUTPUT_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "latest.json")
 HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "history.json")
 NODE_STATS_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "node_stats.json")
+PATCH_HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "patch_history.json")
+MAX_PATCH_HISTORY_DAYS = 800   # 하루 1건 요약 → 800건 ≈ 2년 반치 (용량은 수십 KB 수준)
 MAX_HISTORY = 400   # 약 4시간마다 1개씩 쌓이므로 400개 ≈ 2개월치
 NODE_STATS_RETENTION_DAYS = 60   # 이만큼 오래 안 잡힌 노드는 통계에서 정리
 
@@ -117,12 +119,22 @@ def version_payload(peer_ip: str, peer_port: int) -> bytes:
     )
 
 
+SUBVER_MAX_LEN = 80
+_SUBVER_UNSAFE = re.compile(r"[^A-Za-z0-9 .:/_+()\-,;@~#]")
+
+
+def sanitize_subver(raw: str) -> str:
+    """상대 노드가 보낸 user agent는 신뢰할 수 없는 값이므로, 안전한 문자만 남기고 길이를 제한한다.
+    (화면·CSV에 그대로 출력돼도 HTML/스크립트/수식 주입이 되지 않도록 크롤러 단계에서 차단)"""
+    return _SUBVER_UNSAFE.sub("?", raw)[:SUBVER_MAX_LEN]
+
+
 def parse_version_payload(payload: bytes):
     """상대가 보낸 version 메시지에서 subver(클라이언트 버전), start_height를 뽑아냄."""
     try:
         pos = 4 + 8 + 8 + 26 + 26 + 8  # version+services+timestamp+addr_recv+addr_from+nonce
         length, pos = read_varint(payload, pos)
-        subver = payload[pos:pos + length].decode("ascii", errors="ignore")
+        subver = sanitize_subver(payload[pos:pos + length].decode("ascii", errors="ignore"))
         pos += length
         start_height = struct.unpack("<i", payload[pos:pos + 4])[0] if len(payload) >= pos + 4 else None
         return subver, start_height
@@ -640,6 +652,85 @@ def compute_network_health(reachable):
     }
 
 
+# ── 패치 현황 분류 ───────────────────────────────────────────────────
+# 근거: 2Miners 2026-08 공지 및 Ravencoin v4.8.0 릴리스 노트
+#  - v4.8.0 이상: KAWPOW 헤더 검증 수정 + 자산 수량 오버플로 수정 (둘 다)
+#  - 4.6.1.1-hf1 : 헤더 검증(높이 불일치 블록 거부)만 수정, 자산 오버플로는 미수정
+#  - 4.7.0       : 자산 오버플로만 수정, 헤더 검증 취약점은 그대로 → "업데이트 필요"
+# user agent는 운영자가 바꿀 수 있어 어디까지나 참고값이다.
+PATCH_RULES_VERSION = 1
+PATCH_STATUSES = ("patched", "partial", "outdated", "test", "unknown")
+PATCHED_MIN_VERSION = (4, 8, 0)
+_TEST_MARKERS = ("rc", "beta", "alpha", "test", "dev", "snapshot")
+_SUBVER_NUM = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?")
+
+
+def classify_subver(subver):
+    """subver 문자열 → 'patched' | 'partial' | 'outdated' | 'test' | 'unknown'"""
+    if not subver or subver == "알 수 없음":
+        return "unknown"
+    m = _SUBVER_NUM.search(subver)
+    if not m:
+        return "unknown"
+    major, minor, patch, extra = m.groups()
+    ver = (int(major), int(minor), int(patch))
+    low = subver.lower()
+    # 4.6.1.1-hf1 (2Miners 긴급 패치) — 문자열 표기가 달라도 4.6.1 + hf 표시면 부분 패치로 본다
+    if ver == (4, 6, 1) and ("hf" in low or (extra is not None and int(extra) >= 1)):
+        return "partial"
+    # 5.x 이상 또는 rc/beta/test 등 표시가 붙은 것은 정식 배포본으로 확인되지 않은 버전
+    if ver[0] >= 5 or any(mk in low for mk in _TEST_MARKERS):
+        return "test"
+    if ver >= PATCHED_MIN_VERSION:
+        return "patched"
+    return "outdated"
+
+
+def build_patch_summary(reachable):
+    """관측된 노드의 버전별 패치 상태 집계. 개별 IP는 포함하지 않는다. 합계는 항상 관측 노드 수와 같다."""
+    by_version = Counter(v.get("subver") or "알 수 없음" for v in reachable.values())
+    counts = {k: 0 for k in PATCH_STATUSES}
+    versions = []
+    for name, cnt in by_version.most_common():
+        status = classify_subver(name)
+        counts[status] += cnt
+        versions.append({"name": name, "count": cnt, "status": status})
+    total = len(reachable)
+    assert sum(counts.values()) == total, "버전별 합계가 관측 노드 수와 다릅니다"
+    return {
+        "rules_version": PATCH_RULES_VERSION,
+        "total": total,
+        "counts": counts,
+        "patched_pct": round(counts["patched"] / total * 100, 1) if total else None,
+        "versions": versions,
+    }
+
+
+def update_patch_history(summary, generated_at: str):
+    """날짜(한국시간)별로 그날의 마지막 측정값 1건만 남겨 파일이 계속 커지지 않게 한다. 수집 실패(0개)는 기록하지 않는다."""
+    if not summary or not summary.get("total"):
+        print("[패치 이력] 관측 노드가 0개라 이번 값은 기록하지 않습니다 (0으로 덮어쓰지 않음).")
+        return
+    kst_date = (datetime.fromisoformat(generated_at) + timedelta(hours=9)).strftime("%Y-%m-%d")
+    entry = {"d": kst_date, "t": generated_at, "total": summary["total"], **summary["counts"]}
+    history = []
+    if os.path.exists(PATCH_HISTORY_JSON):
+        try:
+            with open(PATCH_HISTORY_JSON, "r", encoding="utf-8") as f:
+                history = json.load(f)
+            if not isinstance(history, list):
+                history = []
+        except Exception:
+            history = []
+    if history and history[-1].get("d") == kst_date:
+        history[-1] = entry
+    else:
+        history.append(entry)
+    history = history[-MAX_PATCH_HISTORY_DAYS:]
+    with open(PATCH_HISTORY_JSON, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, indent=1)
+
+
 RETRY_THRESHOLD_RATIO = 0.5   # 최근 평균의 이 비율보다 낮으면 "비정상적으로 낮다"고 판단해 재시도
 RETRY_DELAY_SECONDS = 180     # 재시도 전 대기 시간 (일시적 회선 문제가 풀릴 시간을 줌)
 HISTORY_AVG_WINDOW = 10       # 최근 몇 회 측정의 평균을 기준선으로 삼을지
@@ -759,6 +850,13 @@ def main():
             "checks": meta["checks"],
         })
 
+    try:
+        patch_summary = build_patch_summary(reachable)
+        print(f"[패치 현황] {patch_summary['counts']} (패치됨 {patch_summary['patched_pct']}%)")
+    except Exception as e:   # 신규 기능이 실패해도 기존 지도/통계 출력은 그대로 유지
+        print(f"[경고] 패치 현황 집계 실패: {type(e).__name__}: {e}")
+        patch_summary = None
+
     result = {
         "generated_at": generated_at,
         "total_nodes": len(reachable),   # 전체 도달 가능 노드 수 (기존 지표, 변경 없음)
@@ -766,6 +864,7 @@ def main():
         "countries": top_list(country_counter, None, code_map=country_code_map),   # 전체 국가 (1개짜리도 포함)
         "isps": top_list(isp_counter, 15),
         "versions": top_list(version_counter, 15),
+        "patch_summary": patch_summary,   # 신규: 패치 상태 집계 (IP 없음)
         "nodes": node_list,   # 개별 노드 검색용 (IP로 내 노드가 잡혔는지 확인 가능)
     }
 
@@ -774,6 +873,10 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=2)
 
     update_history(result["total_nodes"], result["generated_at"])
+    try:
+        update_patch_history(patch_summary, result["generated_at"])
+    except Exception as e:
+        print(f"[경고] 패치 이력 기록 실패: {type(e).__name__}: {e}")
 
     print(f"결과를 {OUTPUT_JSON} 에 저장했습니다.")
     print(json.dumps(result, ensure_ascii=False, indent=2))
