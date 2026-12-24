@@ -20,20 +20,20 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <title>Raven Network Nodes — 레이븐코인 노드 분포</title>
-<meta name="description" content="ravennodes.com을 거치지 않고, 레이븐코인 P2P 네트워크에 직접 접속해 측정한 국가별·ISP별·클라이언트 버전별 노드 분포를 실시간으로 보여줍니다.">
+<meta name="description" content="레이븐코인 네트워크를 직접 측정한 공개 현황: 국가별 노드 분포, 노드 패치율, 체인 정합성(풀노드 1대 기준), 채굴 집중도. 모든 수치의 한계를 함께 표시합니다. Self-measured Ravencoin network status: node distribution, patch rate, chain integrity, mining concentration.">
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://rusiper1000.github.io/Ravencoin-Nodes/">
-<meta property="og:title" content="Raven Network Nodes — 레이븐코인 실시간 노드 현황">
-<meta property="og:description" content="ravennodes.com을 거치지 않고 직접 측정한 레이븐코인 P2P 네트워크 노드 분포 (국가별·ISP별·버전별, 세계지도 포함)">
+<meta property="og:title" content="Raven Network Nodes — Ravencoin network status (self-measured)">
+<meta property="og:description" content="Node distribution, patch rate, chain integrity and mining concentration of the Ravencoin network, measured directly. 레이븐코인 네트워크 직접 측정 현황.">
 <meta property="og:image" content="https://rusiper1000.github.io/Ravencoin-Nodes/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Raven Network Nodes — 레이븐코인 실시간 노드 현황">
-<meta name="twitter:description" content="ravennodes.com을 거치지 않고 직접 측정한 레이븐코인 P2P 네트워크 노드 분포">
+<meta name="twitter:title" content="Raven Network Nodes — Ravencoin network status (self-measured)">
+<meta name="twitter:description" content="Node distribution, patch rate, chain integrity and mining concentration of the Ravencoin network, measured directly.">
 <meta name="twitter:image" content="https://rusiper1000.github.io/Ravencoin-Nodes/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -206,6 +206,8 @@
   @media (max-width:640px){
     .node-card-meta{padding-left:0;}
   }
+  .code-sample{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;overflow-x:auto;line-height:1.55;color:var(--text-mute);margin:8px 0 14px;white-space:pre;}
+  .status-box{margin:14px 0 6px;padding-top:4px;}
   .nt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
   .nt-range{display:flex;gap:6px;}
   .nt-range button{background:none;border:1px solid var(--border);color:var(--text-mute);border-radius:999px;font-size:12px;padding:3px 11px;cursor:pointer;font-family:inherit;}
@@ -456,6 +458,23 @@
       이 사이트가 쓰는 원시 데이터는 전부 공개돼 있습니다. 직접 분석하거나 다른 프로젝트에 쓰셔도 됩니다 — 별도 인증이나 API 키가 필요 없습니다.
     </div>
 
+    <div class="status-box">
+      <div class="patch-sec" data-i18n="apiStatusTitle">요약 데이터 (거래소·채굴자·개발자용)</div>
+      <div class="api-endpoint">
+        <code>data/status.json</code>
+        <span class="api-desc" data-i18n-html="apiStatusDesc"></span>
+      </div>
+      <pre class="code-sample" aria-label="status.json structure">{
+  "schema_version": 1,
+  "generated_at": "…",
+  "nodes":  { "reachable": …, "countries": … },
+  "patch":  { "observed": …, "patched": …, "patched_pct": …, … },
+  "chain":  { "ok": true, "as_of": "…", "height": …, "synced": true, "checkpoints_match": true, … },
+  "mining": { "ok": true, "window_blocks": 1440, "top1_share_pct": …, "nakamoto_coefficient_by_address": …, … },
+  "limits": [ "…" ]
+}</pre>
+    </div>
+
     <div class="api-row">
       <div class="api-endpoint">
         <code>data/latest.json</code>
@@ -593,12 +612,14 @@ const I18N = {
     chainNoData: '체인 정합성은 다음 측정부터 표시됩니다.',
     chainDetailsTitle: '기준 해시와 직접 확인하는 방법',
     chainDetailsHow: '내 노드의 콘솔(또는 raven-cli)에서 아래 명령으로 같은 값이 나오는지 비교해 보세요. 값이 다르면 다른 체인에 있다는 뜻입니다.',
-    chainNote: '<b>안내</b> · 이 패널은 <b>운영자의 풀노드 1대</b>가 본 상태이며, 다른 노드나 네트워크 전체의 상태를 보증하지 않습니다. 기준 해시는 운영자 풀노드(v4.8.0)가 보고한 값이고 <b>외부 탐색기와의 대조는 아직 하지 않았습니다.</b> 그래서 해시를 공개해 누구나 자기 노드에서 확인할 수 있게 했습니다. 가지(fork)는 마이닝 중 흔히 생기는 1블록짜리 고아 블록이 대부분이며, "invalid"는 이 노드가 규칙 위반으로 거부한 가지를 뜻합니다.',
+    chainNote: '<b>안내</b> · 이 패널은 <b>운영자의 풀노드 1대</b>가 본 상태이며, 다른 노드나 네트워크 전체의 상태를 보증하지 않습니다. 기준 해시는 운영자 풀노드(v4.8.0)가 보고한 값이며, <b>2026-12-24에 운영자가 외부 탐색기(cryptoscope.io) 1곳과 두 블록의 해시가 같은지 직접 대조했습니다</b>(수동 확인이며 자동 대조는 아닙니다). 해시를 공개해 두었으니 누구나 자기 노드나 다른 탐색기에서 확인할 수 있습니다. 가지(fork)는 마이닝 중 흔히 생기는 1블록짜리 고아 블록이 대부분이며, "invalid"는 이 노드가 규칙 위반으로 거부한 가지를 뜻합니다.',
     patchNote: '<b>안내</b> · "전체 노드"가 아니라, 크롤러가 접속에 성공한 <b>관측된 노드</b>만 집계합니다. 버전 문자열(user agent)은 운영자가 바꿀 수 있어 <b>참고값</b>이며, 개별 노드의 실제 보안 상태를 보증하지 않습니다.<br><b>분류 기준</b> · 2Miners 공지와 Ravencoin v4.8.0 릴리스 노트에 근거합니다. v4.8.0 이상은 채굴(KAWPOW) 헤더 검증 문제와 자산 수량 오버플로를 모두 수정했고, 4.6.1.1-hf1은 헤더 검증만, 4.7.0은 자산 오버플로만 수정했습니다(4.7.0은 "업데이트 필요"로 분류). 5.x·rc 등 정식 배포본으로 확인되지 않은 버전은 "테스트·비공식"입니다.',
     myNodeTitle: '내 노드 확인하기',
     myNodeDesc: '내 노드의 IP를 입력하면, 이번 측정에서 도달 가능한 노드로 잡혔는지 확인할 수 있습니다.',
     myNodePlaceholder: '예: 154.38.163.235 (IP 일부만 입력해도 검색됨)',
     apiTitle: '데이터 & API',
+    apiStatusTitle: '요약 데이터 (거래소·채굴자·개발자용)',
+    apiStatusDesc: '노드 수, 패치율, 체인 정합성, 채굴 집중도만 담은 작은 파일(약 1.5KB)입니다. 개별 노드 IP와 채굴 주소는 들어 있지 않습니다. 각 수치의 한계는 파일 안 <code>limits</code>에 적혀 있고, 필드를 바꿀 때는 <code>schema_version</code>을 올립니다. 값이 오래됐는지는 <code>generated_at</code>과 항목별 <code>as_of</code>로 확인하세요. <code>ok:false</code>이면 이번 측정은 실패해 마지막 성공 값을 보여 주는 것입니다.',
     apiDesc: '이 사이트가 쓰는 원시 데이터는 전부 공개돼 있습니다. 직접 분석하거나 다른 프로젝트에 쓰셔도 됩니다 — 별도 인증이나 API 키가 필요 없습니다.',
     apiLatestDesc: '이번 측정의 전체 결과 (총 노드 수, 국가/ISP/버전 집계, 개별 노드 목록 — IP·국가·ISP·버전·위경도·신뢰도 포함)',
     apiHistoryDesc: '측정 시각별 총 노드 수 추이 기록 (최근 약 2개월치, <code>[{"t": "...", "total": 91}, ...]</code> 형태)',
@@ -727,12 +748,14 @@ const I18N = {
     chainNoData: 'Chain integrity will appear after the next measurement.',
     chainDetailsTitle: 'Reference hashes and how to verify them yourself',
     chainDetailsHow: 'Run the commands below in your own node\'s console (or raven-cli) and compare. A different value means your node is on a different chain.',
-    chainNote: '<b>Note</b> · This panel shows what <b>one operator-run full node</b> sees; it does not vouch for other nodes or the whole network. The reference hashes are what the operator\'s v4.8.0 node reports and <b>have not yet been cross-checked against an external explorer</b>, which is why they are published for anyone to verify on their own node. Most forks are 1-block orphans that occur routinely in mining; "invalid" means branches this node rejected for breaking the rules.',
+    chainNote: '<b>Note</b> · This panel shows what <b>one operator-run full node</b> sees; it does not vouch for other nodes or the whole network. The reference hashes are what the operator\'s v4.8.0 node reports; <b>on 2026-12-24 the operator manually compared both block hashes with one external explorer (cryptoscope.io)</b> and they matched (a manual check, not automated). They are published so anyone can verify them on their own node or another explorer. Most forks are 1-block orphans that occur routinely in mining; "invalid" means branches this node rejected for breaking the rules.',
     patchNote: '<b>Note</b> · This counts only <b>observed nodes</b> — those the crawler could connect to — not every node. The version string (user agent) can be changed by operators, so treat it as a <b>hint</b>; it does not guarantee a node\'s real security state.<br><b>Classification</b> · Based on the 2Miners notice and the Ravencoin v4.8.0 release notes. v4.8.0+ fixes both the KAWPOW header-validation flaw and the asset-quantity overflow; 4.6.1.1-hf1 fixes only header validation; 4.7.0 fixes only the overflow (classified as "Needs update"). Versions not confirmed as official releases (5.x, rc, etc.) are "Test / unofficial".',
     myNodeTitle: 'Check My Node',
     myNodeDesc: 'Enter your node\'s IP to check whether it was reachable in this measurement.',
     myNodePlaceholder: 'e.g. 154.38.163.235 (partial IP works too)',
     apiTitle: 'Data & API',
+    apiStatusTitle: 'Summary data (for exchanges, miners and developers)',
+    apiStatusDesc: 'A small file (about 1.5 KB) with just the node count, patch rate, chain integrity and mining concentration. It contains no individual node IPs and no payout addresses. The limits of each figure are listed in <code>limits</code> inside the file, and <code>schema_version</code> is bumped whenever a field changes. Check <code>generated_at</code> and each section\'s <code>as_of</code> for freshness; <code>ok:false</code> means this run failed and the last successful values are shown.',
     apiDesc: 'All raw data behind this site is public. Feel free to analyze it or use it in your own projects — no auth or API key required.',
     apiLatestDesc: 'Full results of this measurement (total nodes, country/ISP/version breakdowns, per-node list — IP, country, ISP, version, coordinates, reliability)',
     apiHistoryDesc: 'Total node count over time (last ~2 months), as <code>[{"t": "...", "total": 91}, ...]</code>',
