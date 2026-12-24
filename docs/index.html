@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D0F12">
+<script>
+(function(){
+  var th = null;
+  try { th = localStorage.getItem('ravenTheme'); } catch(e) {}
+  if (th !== 'light' && th !== 'dark') {
+    th = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', th);
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', th === 'light' ? '#F3F4F7' : '#0D0F12');
+})();
+</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
@@ -28,9 +41,26 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/7.5.0/css/flag-icons.min.css">
 <style>
   :root{
+    color-scheme:dark;
     --bg:#0D0F12; --panel:#15181D; --panel-2:#1B1F26; --border:#262B33;
-    --text:#ECEEF1; --text-mute:#868C98; --text-dim:#565C68;
-    --gold:#E3B341; --blue:#5B8DEF; --coral:#E2645A;
+    --text:#ECEEF1; --text-mute:#868C98; --text-dim:#6A707C;
+    --gold:#E3B341; --blue:#5B8DEF; --coral:#E2645A; --good:#7CC576; --unknown:#6A707C;
+    --gold-bg:rgba(227,179,65,0.08); --gold-line:rgba(227,179,65,0.3);
+    --coral-bg:rgba(226,100,90,0.1); --coral-bg2:rgba(226,100,90,0.08); --coral-line:rgba(226,100,90,0.4); --coral-line2:rgba(226,100,90,0.35);
+    --skel:#23272f; --flag-ring:rgba(255,255,255,0.08);
+    --map-a:#0E1420; --map-b:#060810; --map-land:#1D222C; --map-line:#333B48; --map-has:#4A3D1E;
+    --graticule:#FFFFFF; --graticule-op:0.035; --node-dot:#F5C860; --halo:#E3B341; --signal:#8FC1FF; --signal-dot:#FFFFFF;
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#F3F4F7; --panel:#FFFFFF; --panel-2:#EEF0F4; --border:#D8DCE3;
+    --text:#14171C; --text-mute:#586070; --text-dim:#656C79;
+    --gold:#8F6400; --blue:#2B5BC0; --coral:#C0392B; --good:#2A7A35; --unknown:#656C79;
+    --gold-bg:rgba(143,100,0,0.08); --gold-line:rgba(143,100,0,0.35);
+    --coral-bg:rgba(192,57,43,0.08); --coral-bg2:rgba(192,57,43,0.07); --coral-line:rgba(192,57,43,0.4); --coral-line2:rgba(192,57,43,0.35);
+    --skel:#E3E6EC; --flag-ring:rgba(0,0,0,0.12);
+    --map-a:#EAF0F8; --map-b:#D5DFEC; --map-land:#FFFFFF; --map-line:#B9C3D2; --map-has:#F7E8BC;
+    --graticule:#44546A; --graticule-op:0.10; --node-dot:#B27800; --halo:#8F6400; --signal:#2B5BC0; --signal-dot:#14171C;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans KR',-apple-system,sans-serif;padding:32px 20px 60px;}
@@ -44,6 +74,9 @@
   }
   .lang-btn.active{color:var(--gold);font-weight:700;}
   .lang-btn:hover{color:var(--text);}
+  .theme-btn{border:1px solid var(--border);border-radius:999px;padding:4px 10px;margin-left:8px;white-space:nowrap;color:var(--text-mute);}
+  .theme-btn:hover{border-color:var(--text-mute);}
+  .theme-btn:focus-visible,.lang-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
   .brand{display:flex;align-items:center;gap:12px;}
   .feather{width:auto;height:40px;flex-shrink:0;object-fit:contain;}
   h1{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;letter-spacing:0.5px;margin:0;}
@@ -59,7 +92,7 @@
   .hero-meta{text-align:right;font-size:12px;color:var(--text-mute);font-family:'IBM Plex Mono',monospace;}
   .stale-banner{
     display:flex;align-items:center;gap:10px;
-    background:rgba(226,100,90,0.1);border:1px solid rgba(226,100,90,0.4);
+    background:var(--coral-bg);border:1px solid var(--coral-line);
     color:var(--coral);padding:12px 16px;border-radius:10px;
     font-size:13px;margin-bottom:20px;line-height:1.5;
   }
@@ -71,7 +104,7 @@
   .row{display:grid;grid-template-columns:26px 30px 130px 1fr 80px 56px;align-items:center;gap:10px;padding:7px 0;font-size:13px;}
   .row .rank{color:var(--text-dim);font-family:'IBM Plex Mono',monospace;font-size:12px;}
   .row .flag,.simple-row .flag{display:flex;align-items:center;justify-content:center;}
-  .fi{width:20px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,0.08);background-color:var(--panel-2);flex-shrink:0;}
+  .fi{width:20px;height:15px;border-radius:2px;box-shadow:0 0 0 1px var(--flag-ring);background-color:var(--panel-2);flex-shrink:0;}
   .flag-blank{width:20px;height:15px;border-radius:2px;background:var(--panel-2);border:1px dashed var(--border);flex-shrink:0;}
   .row .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .bar-track{background:var(--panel-2);border-radius:4px;height:10px;overflow:hidden;}
@@ -104,7 +137,7 @@
     padding:10px 6px;border-bottom:1px solid var(--border);
   }
   .node-card:last-child{border-bottom:none;}
-  .node-card.hit{background:rgba(227,179,65,0.08);border-radius:6px;padding-left:10px;}
+  .node-card.hit{background:var(--gold-bg);border-radius:6px;padding-left:10px;}
   .node-card-top{display:flex;align-items:center;gap:10px;font-size:13px;}
   .node-card-top .ip{font-family:'IBM Plex Mono',monospace;color:var(--text);}
   .node-card-top .status{color:var(--gold);margin-left:auto;font-size:12px;white-space:nowrap;}
@@ -114,7 +147,7 @@
   }
   .node-card-meta .sep{color:var(--text-dim);}
   .reliability{font-family:'IBM Plex Mono',monospace;}
-  .reliability.high{color:#7CC576;}
+  .reliability.high{color:var(--good);}
   .reliability.mid{color:var(--gold);}
   .reliability.low{color:var(--coral);}
   .search-hint{font-size:11.5px;color:var(--text-dim);margin-top:10px;}
@@ -136,11 +169,12 @@
   .csv-btn:hover{border-color:var(--gold);color:var(--gold);}
   .health-sub{font-size:11px;color:var(--text-dim);text-transform:none;letter-spacing:0;font-weight:400;margin-left:4px;}
   .health-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+  @media (max-width:640px){ .health-grid{grid-template-columns:1fr 1fr;} }
   .health-card{background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
   .health-card .h-label{font-size:11.5px;color:var(--text-mute);margin-bottom:6px;}
   .health-card .h-num{font-family:'IBM Plex Mono',monospace;font-size:26px;font-weight:500;}
   .health-card .h-pct{font-size:11.5px;color:var(--text-dim);margin-top:3px;}
-  .health-card.synced .h-num{color:#7CC576;}
+  .health-card.synced .h-num{color:var(--good);}
   .health-card.lagging .h-num{color:var(--gold);}
   .health-card.stalled .h-num{color:var(--coral);}
   .health-card.unknown .h-num{color:var(--text-mute);}
@@ -155,30 +189,30 @@
   .trend-svg{width:100%;height:140px;display:block;}
   .trend-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-top:6px;}
   .map-wrap{
-    background:radial-gradient(ellipse at 50% 40%, #0E1420 0%, #060810 75%);
+    background:radial-gradient(ellipse at 50% 40%, var(--map-a) 0%, var(--map-b) 75%);
     border-radius:10px;overflow:hidden;
     border:1px solid var(--border);
   }
   .world-svg{width:100%;height:auto;display:block;}
-  .world-svg path{fill:#1D222C;stroke:#333B48;stroke-width:0.6;}
-  .world-svg .has-node,.world-svg .has-node path{fill:#4A3D1E;}
-  .world-svg .graticule{stroke:#FFFFFF;stroke-opacity:0.035;stroke-width:0.5;fill:none;}
-  .node-dot{fill:#F5C860;}
-  .node-halo{fill:none;stroke:#E3B341;stroke-width:1;}
-  #signalLayer path{fill:none;stroke:#8FC1FF;stroke-width:1.8;stroke-linecap:round;filter:url(#signalGlow);}
-  #signalLayer circle{fill:#FFFFFF;filter:url(#signalGlow);}
+  .world-svg path{fill:var(--map-land);stroke:var(--map-line);stroke-width:0.6;}
+  .world-svg .has-node,.world-svg .has-node path{fill:var(--map-has);}
+  .world-svg .graticule{stroke:var(--graticule);stroke-opacity:var(--graticule-op);stroke-width:0.5;fill:none;}
+  .node-dot{fill:var(--node-dot);}
+  .node-halo{fill:none;stroke:var(--halo);stroke-width:1;}
+  #signalLayer path{fill:none;stroke:var(--signal);stroke-width:1.8;stroke-linecap:round;filter:url(#signalGlow);}
+  #signalLayer circle{fill:var(--signal-dot);filter:url(#signalGlow);}
   #nodeMarkers{filter:url(#nodeGlow);}
   .map-caption{font-size:11px;color:var(--text-dim);margin-top:8px;text-align:center;}
   @media (max-width:640px){
     .node-card-meta{padding-left:0;}
   }
-  .skeleton{background:linear-gradient(90deg,var(--panel-2) 25%,#23272f 37%,var(--panel-2) 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;border-radius:6px;height:12px;margin:8px 0;}
+  .skeleton{background:linear-gradient(90deg,var(--panel-2) 25%,var(--skel) 37%,var(--panel-2) 63%);background-size:400% 100%;animation:sk 1.4s ease infinite;border-radius:6px;height:12px;margin:8px 0;}
   @keyframes sk{0%{background-position:100% 50%;}100%{background-position:0 50%;}}
   footer{margin-top:8px;font-size:11.5px;color:var(--text-dim);text-align:center;line-height:1.7;}
   footer a{color:var(--text-mute);}
   /* ── 패치 현황 패널 ── */
   .patch-hero{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;}
-  .patch-big{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:500;line-height:1;color:#7CC576;}
+  .patch-big{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:500;line-height:1;color:var(--good);}
   .patch-big-label{font-size:12px;letter-spacing:1.2px;color:var(--text-mute);margin-bottom:6px;}
   .patch-basis{font-size:12.5px;color:var(--text-mute);text-align:right;line-height:1.6;}
   .patch-stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--panel-2);margin-bottom:14px;}
@@ -197,7 +231,7 @@
   .pv-row .count{text-align:right;font-family:'IBM Plex Mono',monospace;color:var(--text-mute);font-size:11.5px;}
   .patch-trend{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);}
   .patch-trend-svg{width:100%;height:110px;display:block;}
-  .patch-fallback{font-size:12px;color:var(--gold);background:rgba(227,179,65,0.08);border:1px solid rgba(227,179,65,0.3);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5;}
+  .patch-fallback{font-size:12px;color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:8px;padding:8px 12px;margin-bottom:12px;line-height:1.5;}
   .patch-note{font-size:11.5px;color:var(--text-dim);line-height:1.65;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
   .patch-note b{color:var(--text-mute);font-weight:500;}
   /* ── 탭 / 홈 / 채굴 ── */
@@ -214,15 +248,15 @@
   .home-card .h-l{font-size:11.5px;color:var(--text-mute);margin-bottom:7px;}
   .home-card .h-v{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:500;line-height:1.15;}
   .home-card .h-s{font-size:11px;color:var(--text-dim);margin-top:6px;line-height:1.45;}
-  .home-card.good{border-top-color:#7CC576;} .home-card.good .h-v{color:#7CC576;}
+  .home-card.good{border-top-color:var(--good);} .home-card.good .h-v{color:var(--good);}
   .home-card.warn{border-top-color:var(--gold);} .home-card.warn .h-v{color:var(--gold);}
   .home-card.bad{border-top-color:var(--coral);} .home-card.bad .h-v{color:var(--coral);}
   .home-card.na .h-v{color:var(--text-mute);}
   .home-hint{font-size:11.5px;color:var(--text-dim);margin-top:12px;line-height:1.6;}
   .mine-hero{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
   .mine-big{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:500;line-height:1;}
-  .mine-big.good{color:#7CC576;} .mine-big.warn{color:var(--gold);} .mine-big.bad{color:var(--coral);}
-  .mine-alert{font-size:12.5px;color:var(--coral);background:rgba(226,100,90,0.08);border:1px solid rgba(226,100,90,0.35);border-radius:8px;padding:9px 12px;margin-bottom:14px;line-height:1.55;}
+  .mine-big.good{color:var(--good);} .mine-big.warn{color:var(--gold);} .mine-big.bad{color:var(--coral);}
+  .mine-alert{font-size:12.5px;color:var(--coral);background:var(--coral-bg2);border:1px solid var(--coral-line2);border-radius:8px;padding:9px 12px;margin-bottom:14px;line-height:1.55;}
   .mine-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
   .mine-row{display:grid;grid-template-columns:minmax(120px,1.4fr) 1fr 52px 56px;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;}
   .mine-grid .chain-card.plain .c-val{font-size:20px;}
@@ -244,7 +278,7 @@
   .chain-card .c-label{font-size:11.5px;color:var(--text-mute);margin-bottom:6px;}
   .chain-card .c-val{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:500;line-height:1.25;word-break:break-all;}
   .chain-card .c-sub{font-size:11px;color:var(--text-dim);margin-top:5px;line-height:1.5;}
-  .chain-card.good{border-top-color:#7CC576;} .chain-card.good .c-val{color:#7CC576;}
+  .chain-card.good{border-top-color:var(--good);} .chain-card.good .c-val{color:var(--good);}
   .chain-card.warn{border-top-color:var(--gold);} .chain-card.warn .c-val{color:var(--gold);}
   .chain-card.bad{border-top-color:var(--coral);} .chain-card.bad .c-val{color:var(--coral);}
   .chain-card.na .c-val{color:var(--text-mute);}
@@ -288,6 +322,7 @@
       <button id="langKo" class="lang-btn active">한글</button>
       <span class="lang-sep">|</span>
       <button id="langEn" class="lang-btn">EN</button>
+      <button id="themeBtn" class="lang-btn theme-btn" type="button"></button>
     </div>
   </div>
 
@@ -328,15 +363,15 @@
 
   <section class="tab-section" data-tab="health">
   <div class="panel">
-    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="healthTitle">네트워크 건강도</span> <span class="health-sub" data-i18n="healthSub">(자체 측정 기준 — 외부 API 미사용)</span></h2>
+    <h2><span class="dot" style="background:var(--good)"></span><span data-i18n="healthTitle">네트워크 건강도</span> <span class="health-sub" data-i18n="healthSub">(자체 측정 기준 — 외부 API 미사용)</span></h2>
     <div id="healthPanel"><div class="skeleton" style="width:100%"></div></div>
   </div>
   <div class="panel">
-    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="patchTitle">노드 패치 현황</span> <span class="health-sub" data-i18n="patchSub">(관측된 노드 기준)</span></h2>
+    <h2><span class="dot" style="background:var(--good)"></span><span data-i18n="patchTitle">노드 패치 현황</span> <span class="health-sub" data-i18n="patchSub">(관측된 노드 기준)</span></h2>
     <div id="patchPanel"><div class="skeleton" style="width:100%"></div></div>
   </div>
   <div class="panel">
-    <h2><span class="dot" style="background:#7CC576"></span><span data-i18n="chainTitle">체인 정합성</span> <span class="health-sub" data-i18n="chainSub">(운영자 풀노드 1대 기준)</span></h2>
+    <h2><span class="dot" style="background:var(--good)"></span><span data-i18n="chainTitle">체인 정합성</span> <span class="health-sub" data-i18n="chainSub">(운영자 풀노드 1대 기준)</span></h2>
     <div id="chainPanel"><div class="skeleton" style="width:100%"></div></div>
   </div>
   </section>
@@ -437,6 +472,7 @@
 <script>
 const I18N = {
   ko: {
+    themeToLight:'☀ 라이트', themeToDark:'☾ 다크', themeAria:'화면 테마 전환 (라이트/다크)',
     subtitle: '국가별 실시간 레이븐코인 노드 분포 · 자체 크롤러로 직접 측정',
     heroLabel: '전 세계 도달 가능 노드 수',
     heroNote: 'getaddr 방식으로 P2P 네트워크를 직접 크롤링해 발견한, 인바운드 연결을 허용하는 노드 수입니다. 하루 5~6회, 약 4시간 간격으로 자동으로 새로 측정됩니다 (GitHub 상황에 따라 실제 시각은 다소 늦어질 수 있어요).',
@@ -560,6 +596,7 @@ const I18N = {
     trendLoadFailed: '추이 데이터를 불러오지 못했습니다.',
   },
   en: {
+    themeToLight:'☀ Light', themeToDark:'☾ Dark', themeAria:'Switch color theme (light/dark)',
     subtitle: 'Live Ravencoin node distribution by country · measured by our own crawler',
     heroLabel: 'Total reachable nodes worldwide',
     heroNote: 'Nodes discovered by crawling the P2P network directly with getaddr, that accept inbound connections. Re-measured automatically 5–6 times a day, about every 4 hours (actual timing may vary depending on GitHub).',
@@ -684,7 +721,8 @@ const I18N = {
   }
 };
 
-let currentLang = localStorage.getItem('ravenLang') || 'ko';
+let currentLang = 'ko';
+try { currentLang = localStorage.getItem('ravenLang') || 'ko'; } catch(e) {}
 let lastData = null;
 let lastHistory = null;
 let lastPatchHistory = null;
@@ -705,11 +743,32 @@ function applyStaticTranslations(){
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
   });
+  updateThemeBtn();
+}
+
+// ── 테마 (다크/라이트) ──
+// 첫 방문: 기기 설정을 따름. 버튼으로 직접 고르면 이 브라우저에 저장(저장소가 막혀 있어도 동작).
+function getTheme(){ return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+function savedTheme(){ try { const v = localStorage.getItem('ravenTheme'); return (v === 'light' || v === 'dark') ? v : null; } catch(e){ return null; } }
+function applyTheme(th, persist){
+  document.documentElement.setAttribute('data-theme', th);
+  const m = document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', th === 'light' ? '#F3F4F7' : '#0D0F12');
+  if(persist){ try { localStorage.setItem('ravenTheme', th); } catch(e){} }
+  updateThemeBtn();
+}
+function updateThemeBtn(){
+  const b = document.getElementById('themeBtn');
+  if(!b) return;
+  // 누르면 바뀔 모드를 보여준다
+  b.textContent = getTheme() === 'dark' ? t('themeToLight') : t('themeToDark');
+  b.title = t('themeAria');
+  b.setAttribute('aria-label', t('themeAria'));
 }
 
 function setLanguage(lang){
   currentLang = lang;
-  localStorage.setItem('ravenLang', lang);
+  try { localStorage.setItem('ravenLang', lang); } catch(e) {}
   document.getElementById('langKo').classList.toggle('active', lang === 'ko');
   document.getElementById('langEn').classList.toggle('active', lang === 'en');
   applyStaticTranslations();
@@ -730,6 +789,12 @@ function setLanguage(lang){
   }
 }
 
+document.getElementById('themeBtn').addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark', true));
+if(window.matchMedia){
+  const mq = matchMedia('(prefers-color-scheme: light)');
+  const onSys = e => { if(!savedTheme()) applyTheme(e.matches ? 'light' : 'dark', false); };
+  if(mq.addEventListener) mq.addEventListener('change', onSys); else if(mq.addListener) mq.addListener(onSys);
+}
 document.getElementById('langKo').addEventListener('click', () => setLanguage('ko'));
 document.getElementById('langEn').addEventListener('click', () => setLanguage('en'));
 document.getElementById('langKo').classList.toggle('active', currentLang === 'ko');
@@ -930,7 +995,7 @@ function renderTrendChart(history){
   const last = values[values.length - 1];
   const prev = values[values.length - 2];
   const diff = last - prev;
-  const diffColor = diff > 0 ? '#E3B341' : diff < 0 ? '#E2645A' : '#868C98';
+  const diffColor = diff > 0 ? 'var(--gold)' : diff < 0 ? 'var(--coral)' : 'var(--text-mute)';
   const diffSign = diff > 0 ? '▲' : diff < 0 ? '▼' : '—';
 
   el.innerHTML = `
@@ -942,13 +1007,13 @@ function renderTrendChart(history){
     <svg viewBox="0 0 ${width} ${height}" class="trend-svg" preserveAspectRatio="none">
       <defs>
         <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#E3B341" stop-opacity="0.35"/>
-          <stop offset="100%" stop-color="#E3B341" stop-opacity="0"/>
+          <stop offset="0%" style="stop-color:var(--gold)" stop-opacity="0.35"/>
+          <stop offset="100%" style="stop-color:var(--gold)" stop-opacity="0"/>
         </linearGradient>
       </defs>
       <path d="${areaD}" fill="url(#trendGrad)" stroke="none"/>
-      <path d="${pathD}" fill="none" stroke="#E3B341" stroke-width="2"/>
-      <circle cx="${points[points.length - 1][0].toFixed(1)}" cy="${points[points.length - 1][1].toFixed(1)}" r="4" fill="#E3B341"/>
+      <path d="${pathD}" fill="none" style="stroke:var(--gold)" stroke-width="2"/>
+      <circle cx="${points[points.length - 1][0].toFixed(1)}" cy="${points[points.length - 1][1].toFixed(1)}" r="4" style="fill:var(--gold)"/>
     </svg>
     <div class="trend-axis"><span>${fmtShortDate(history[0].t)}</span><span>${fmtShortDate(history[history.length - 1].t)}</span></div>
   `;
@@ -1173,7 +1238,7 @@ document.getElementById('ipSearch').addEventListener('input', (e) => {
 });
 
 // ── 패치 현황 ──────────────────────────────────────────────
-const PATCH_COLORS = {patched:'#7CC576', partial:'#E3B341', outdated:'#E2645A', test:'#5B8DEF', unknown:'#565C68'};
+const PATCH_COLORS = {patched:'var(--good)', partial:'var(--gold)', outdated:'var(--coral)', test:'var(--blue)', unknown:'var(--unknown)'};
 const PATCH_ORDER = ['patched','partial','outdated','test','unknown'];
 
 // 버전 문자열은 네트워크에서 온 값이므로 화면에 넣기 전에 반드시 이스케이프
@@ -1264,8 +1329,8 @@ function renderPatchTrend(history){
   const last = pts[pts.length - 1], first = pts[0];
   return `
     <svg viewBox="0 0 ${W} ${H}" class="patch-trend-svg" preserveAspectRatio="none" role="img" aria-label="${escHtml(t('patchTrendTitle'))}">
-      <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="#262B33" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>
-      <path d="${line}" fill="none" stroke="#7CC576" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" style="stroke:var(--border)" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>
+      <path d="${line}" fill="none" style="stroke:var(--good)" stroke-width="2" vector-effect="non-scaling-stroke"/>
     </svg>
     <div class="trend-axis"><span>${escHtml(first.d)} · ${first.v.toFixed(1)}%</span><span>0–100%</span><span>${escHtml(last.d)} · ${last.v.toFixed(1)}%</span></div>`;
 }
@@ -1430,7 +1495,7 @@ function renderMining(data, history){
   }
   const top1 = m.top1_share ?? 0;
   const cls = top1 >= (m.warn_share || 50) ? 'bad' : top1 >= 33 ? 'warn' : 'good';
-  const color = {good:'#7CC576', warn:'var(--gold)', bad:'var(--coral)'}[cls];
+  const color = {good:'var(--good)', warn:'var(--gold)', bad:'var(--coral)'}[cls];
   const hr = m.net_hashrate_ghs || {};
   const maxShare = Math.max(...(m.groups || []).map(g => g.share), 1);
 
@@ -1457,8 +1522,8 @@ function renderMining(data, history){
     const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.top1).toFixed(1)).join(' ');
     trend = `<div class="patch-trend"><div class="patch-sec">${t('miningTrendTitle')}</div>
       <svg viewBox="0 0 ${W} ${H}" class="patch-trend-svg" preserveAspectRatio="none" role="img" aria-label="${escHtml(t('miningTrendTitle'))}">
-        <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" stroke="#E2645A" stroke-opacity="0.5" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>
-        <path d="${line}" fill="none" stroke="#E3B341" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <line x1="0" y1="${y(50)}" x2="${W}" y2="${y(50)}" style="stroke:var(--coral)" stroke-opacity="0.5" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="4 4"/>
+        <path d="${line}" fill="none" style="stroke:var(--gold)" stroke-width="2" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="trend-axis"><span>${escHtml(pts[0].d)} · ${pts[0].top1.toFixed(1)}%</span><span>0–100% (${currentLang === 'en' ? 'dashed = 50%' : '점선 = 50%'})</span><span>${escHtml(pts[pts.length - 1].d)} · ${pts[pts.length - 1].top1.toFixed(1)}%</span></div></div>`;
   }else{
