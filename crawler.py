@@ -37,6 +37,8 @@ OUTPUT_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "latest.js
 HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "history.json")
 NODE_STATS_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "node_stats.json")
 PATCH_HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "patch_history.json")
+NODE_HISTORY_JSON = os.path.join(os.path.dirname(__file__), "docs", "data", "node_history.json")
+MAX_NODE_HISTORY_DAYS = 800   # 날짜별 노드 수·국가 기록 보관 일수
 MAX_PATCH_HISTORY_DAYS = 800   # 하루 1건 요약 → 800건 ≈ 2년 반치 (용량은 수십 KB 수준)
 MAX_HISTORY = 400   # 약 4시간마다 1개씩 쌓이므로 400개 ≈ 2개월치
 NODE_STATS_RETENTION_DAYS = 60   # 이만큼 오래 안 잡힌 노드는 통계에서 정리
@@ -747,6 +749,78 @@ def update_patch_history(summary, generated_at: str):
         json.dump(history, f, ensure_ascii=False, indent=1)
 
 
+def _kst_date(iso_ts: str) -> str:
+    return (datetime.fromisoformat(iso_ts) + timedelta(hours=9)).strftime("%Y-%m-%d")
+
+
+def _backfill_node_history():
+    """node_history.json이 처음 만들어질 때, 기존 history.json(측정 때마다의 총 노드 수)으로 날짜별 총계만 채운다.
+    국가별 값은 그때 기록이 없으므로 비워 두고(None) 지어내지 않는다."""
+    days = {}
+    try:
+        with open(HISTORY_JSON, "r", encoding="utf-8") as f:
+            runs = json.load(f)
+        for r in runs:
+            total, t = r.get("total"), r.get("t")
+            if not isinstance(total, int) or total <= 0 or not t:
+                continue
+            d = _kst_date(t)
+            e = days.setdefault(d, {"d": d, "t": t, "total": total, "min": total, "max": total, "runs": 0, "countries": None})
+            e["t"], e["total"] = t, total          # 하루 중 마지막 측정값
+            e["min"], e["max"] = min(e["min"], total), max(e["max"], total)
+            e["runs"] += 1
+    except Exception:
+        return []
+    return [days[k] for k in sorted(days)]
+
+
+def update_node_history(total_nodes: int, countries, generated_at: str):
+    """날짜(한국시간)별 1건: 그날 마지막 측정의 총 노드 수·국가별 노드 수, 그리고 그날 측정들의 최소/최대 총계.
+    위치 조회가 대부분 실패한 측정은 국가별 값을 기록하지 않는다(총계만 기록). 수집 실패(0개)는 아예 기록하지 않는다."""
+    if not total_nodes:
+        print("[노드 이력] 관측 노드가 0개라 이번 값은 기록하지 않습니다.")
+        return
+    d = _kst_date(generated_at)
+    by_code = {}
+    for c in countries or []:
+        code = (c.get("code") or "").lower()
+        if code and c.get("count"):
+            by_code[code] = by_code.get(code, 0) + int(c["count"])
+    known = sum(by_code.values())
+    country_map = by_code if known >= total_nodes * 0.5 else None   # 절반 미만만 위치 확인이 되면 국가 비율을 믿을 수 없음
+
+    history = None
+    if os.path.exists(NODE_HISTORY_JSON):
+        try:
+            with open(NODE_HISTORY_JSON, "r", encoding="utf-8") as f:
+                history = json.load(f)
+            if not isinstance(history, list):
+                history = None
+        except Exception:
+            history = None
+    if history is None:
+        history = _backfill_node_history()
+        if history:
+            print(f"[노드 이력] 기존 history.json에서 날짜별 총계 {len(history)}일치를 채웠습니다 (국가별은 지금부터 기록).")
+            if history[-1].get("d") == d:      # history.json에는 이번 측정이 이미 들어 있으니 아래 병합에서 두 번 세지 않게 뺀다
+                history[-1]["runs"] = max(0, int(history[-1].get("runs", 1)) - 1)
+
+    entry = {"d": d, "t": generated_at, "total": total_nodes, "min": total_nodes, "max": total_nodes, "runs": 1, "countries": country_map}
+    if history and history[-1].get("d") == d:
+        prev = history[-1]
+        entry["min"] = min(prev.get("min", total_nodes), total_nodes)
+        entry["max"] = max(prev.get("max", total_nodes), total_nodes)
+        entry["runs"] = int(prev.get("runs", 1)) + 1
+        if country_map is None and prev.get("countries"):
+            entry["countries"] = prev["countries"]    # 이번엔 위치 조회가 실패했으니 그날 앞선 값 유지
+        history[-1] = entry
+    else:
+        history.append(entry)
+    history = history[-MAX_NODE_HISTORY_DAYS:]
+    with open(NODE_HISTORY_JSON, "w", encoding="utf-8") as f:
+        json.dump(history, f, ensure_ascii=False, separators=(",", ":"))
+
+
 # ── 체인 정합성 (운영자 풀노드 RPC) ─────────────────────────────────
 # 크롤러가 도는 PC의 풀노드(raven-qt/ravend)에 로컬 RPC로 "조회 명령만" 보낸다.
 # 인증은 노드가 만드는 쿠키 파일을 읽어서 하므로 비밀번호를 저장소/코드에 두지 않는다.
@@ -1249,6 +1323,10 @@ def main():
         update_mining_history(mining_status, result["generated_at"])
     except Exception as e:
         print(f"[경고] 채굴 이력 기록 실패: {type(e).__name__}: {e}")
+    try:
+        update_node_history(result["total_nodes"], result["countries"], result["generated_at"])
+    except Exception as e:
+        print(f"[경고] 노드 이력 기록 실패: {type(e).__name__}: {e}")
     try:
         update_patch_history(patch_summary, result["generated_at"])
     except Exception as e:
