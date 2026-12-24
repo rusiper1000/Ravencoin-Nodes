@@ -213,6 +213,7 @@
   .nt-range button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
   .nt-sum{font-size:12.5px;color:var(--text-mute);line-height:1.6;}
   .nt-sum b{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--text);font-size:20px;margin-right:6px;}
+  .nt-sum .na{color:var(--text-dim);font-size:11.5px;}
   .nt-sum .up{color:var(--good);} .nt-sum .dn{color:var(--coral);}
   .nt-sec{font-size:12.5px;color:var(--text-mute);margin:18px 0 8px;}
   .nt-row{display:grid;grid-template-columns:minmax(110px,1.7fr) .8fr .8fr .8fr 84px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px;}
@@ -500,6 +501,7 @@ const I18N = {
     ntTitle:'노드 수·국가 추이', ntSub:'(날짜별 · 한국시간)', ntR30:'30일', ntR90:'90일', ntRAll:'전체',
     ntNow:'현재', ntVs7:(d)=> d===null ? '7일 전 비교 자료 없음' : '7일 전 대비 ' + (d>0?'+':'') + d,
     ntMinMax:(a,b)=>`기간 중 하루 측정 범위 ${a}~${b}개 (음영)`,
+    ntClipped:(m)=>`일부 측정에서 노드가 비정상적으로 적게 잡혔습니다(최저 ${m}개). 크롤링이 중간에 끊긴 측정일 가능성이 큽니다. 그래프는 평소 범위에 맞추고 이 구간은 잘라 표시합니다.`,
     ntNoData:'날짜별 기록이 아직 충분하지 않습니다. 측정이 며칠 쌓이면 그래프가 나타나요.',
     ntCountryTitle:'국가별 변화 (상위 8개국)', ntColCountry:'국가', ntColNow:'현재', ntCol7:'7일', ntCol30:'30일', ntColTrend:'추세',
     ntCollecting:(d,n)=>`국가별 기록은 ${d}부터 쌓이는 중이라 현재 ${n}일치입니다. 7일·30일 변화는 해당 기간이 쌓이면 표시됩니다.`,
@@ -633,6 +635,7 @@ const I18N = {
     ntTitle:'Node count & country trends', ntSub:'(daily · KST)', ntR30:'30d', ntR90:'90d', ntRAll:'All',
     ntNow:'Now', ntVs7:(d)=> d===null ? 'No data for 7-day comparison' : 'vs 7 days ago ' + (d>0?'+':'') + d,
     ntMinMax:(a,b)=>`Range of measurements within a day: ${a}–${b} nodes (shaded)`,
+    ntClipped:(m)=>`Some measurements caught abnormally few nodes (as low as ${m}); the crawl was probably cut short. The chart is scaled to the usual range and clips those dips.`,
     ntNoData:'Not enough daily records yet. The chart appears after a few days of measurements.',
     ntCountryTitle:'Changes by country (top 8)', ntColCountry:'Country', ntColNow:'Now', ntCol7:'7d', ntCol30:'30d', ntColTrend:'Trend',
     ntCollecting:(d,n)=>`Per-country records started on ${d} (${n} day(s) so far). 7-day and 30-day changes appear once that much history exists.`,
@@ -1643,11 +1646,17 @@ function renderNodeTrend(history){
   // 총계 그래프 (날짜 간격을 그대로 반영, 하루 안 최소~최대는 음영)
   const W = 860, H = 150, padX = 6, padY = 10;
   const d0 = dayNum(rows[0].d), span = Math.max(lastDay - d0, 1);
-  const lo = Math.min(...rows.map(r => Math.min(r.min ?? r.total, r.total)));
-  const hi = Math.max(...rows.map(r => Math.max(r.max ?? r.total, r.total)));
+  // 실제 측정 범위(숨기지 않고 글자로 표시)와, 그래프 축(평소 범위에 맞춤)을 구분한다.
+  const realLo = Math.min(...rows.map(r => Math.min(r.min ?? r.total, r.total)));
+  const realHi = Math.max(...rows.map(r => Math.max(r.max ?? r.total, r.total)));
+  const tLo = Math.min(...rows.map(r => r.total)), tHi = Math.max(...rows.map(r => r.total));
+  const pad = Math.max((tHi - tLo) * 0.15, 3);
+  const lo = Math.max(Math.floor(tLo - pad), 0), hi = Math.ceil(tHi + pad);
+  const clipped = realLo < lo;     // 일부 측정이 축 아래로 크게 벗어남 (측정 중 노드가 비정상적으로 적게 잡힌 경우)
   const yr = Math.max(hi - lo, 1);
+  const clamp = v => Math.min(Math.max(v, lo), hi);
   const x = r => padX + (dayNum(r.d) - d0) / span * (W - padX * 2);
-  const y = v => padY + (H - padY * 2) * (1 - (v - lo) / yr);
+  const y = v => padY + (H - padY * 2) * (1 - (clamp(v) - lo) / yr);
   const upper = rows.map((r, i) => (i ? 'L' : 'M') + x(r).toFixed(1) + ' ' + y(r.max ?? r.total).toFixed(1)).join(' ');
   const lower = rows.slice().reverse().map(r => 'L' + x(r).toFixed(1) + ' ' + y(r.min ?? r.total).toFixed(1)).join(' ');
   const line = rows.map((r, i) => (i ? 'L' : 'M') + x(r).toFixed(1) + ' ' + y(r.total).toFixed(1)).join(' ');
@@ -1658,7 +1667,7 @@ function renderNodeTrend(history){
   const btn = (v, key) => `<button type="button" data-range="${v}" class="${nodeTrendRange === v ? 'on' : ''}">${escHtml(t(key))}</button>`;
   let html = `
     <div class="nt-top">
-      <div class="nt-sum"><b>${last.total.toLocaleString()}</b>${escHtml(t('ntNow'))} · <span class="${dCls}">${escHtml(t('ntVs7', d7))}</span><br>${escHtml(t('ntMinMax', lo, hi))}</div>
+      <div class="nt-sum"><b>${last.total.toLocaleString()}</b>${escHtml(t('ntNow'))} · <span class="${dCls}">${escHtml(t('ntVs7', d7))}</span><br>${escHtml(t('ntMinMax', realLo, realHi))}${clipped ? '<br><span class="na">' + escHtml(t('ntClipped', realLo)) + '</span>' : ''}</div>
       <div class="nt-range" role="group">${btn(30, 'ntR30')}${btn(90, 'ntR90')}${btn(0, 'ntRAll')}</div>
     </div>
     <svg viewBox="0 0 ${W} ${H}" class="trend-svg" style="height:150px" preserveAspectRatio="none" role="img" aria-label="${escHtml(t('ntTitle'))}">
