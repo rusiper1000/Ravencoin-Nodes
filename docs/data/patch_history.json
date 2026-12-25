@@ -18,5 +18,15 @@
   "outdated": 15,
   "test": 0,
   "unknown": 0
+ },
+ {
+  "d": "2026-12-26",
+  "t": "2026-12-25T15:16:41.627290+00:00",
+  "total": 86,
+  "patched": 70,
+  "partial": 0,
+  "outdated": 16,
+  "test": 0,
+  "unknown": 0
  }
 ]
