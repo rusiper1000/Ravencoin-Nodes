@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-25T23:18:18.491575+00:00",
+  "generated_at": "2026-12-26T03:16:03.812219+00:00",
   "site": "https://rusiper1000.github.io/Ravencoin-Nodes/",
   "nodes": {
     "reachable": 88,
-    "countries": 20
+    "countries": 19
   },
   "patch": {
     "rules_version": 1,
@@ -19,8 +19,8 @@
   },
   "chain": {
     "ok": true,
-    "as_of": "2026-12-25T23:18:19.580185+00:00",
-    "height": 4684446,
+    "as_of": "2026-12-26T03:16:05.017444+00:00",
+    "height": 4684689,
     "synced": true,
     "checkpoints_match": true,
     "invalid_branches": 0,
@@ -29,13 +29,13 @@
   },
   "mining": {
     "ok": true,
-    "as_of": "2026-12-25T23:18:25.899829+00:00",
+    "as_of": "2026-12-26T03:16:11.714375+00:00",
     "window_blocks": 1440,
-    "top1_share_pct": 54.44,
-    "top3_share_pct": 69.1,
+    "top1_share_pct": 53.33,
+    "top3_share_pct": 67.71,
     "nakamoto_coefficient_by_address": 1,
     "top1_over_50pct": true,
-    "net_hashrate_ghs_24h_estimate": 366.6,
+    "net_hashrate_ghs_24h_estimate": 376.9,
     "basis": "coinbase payout address; a lower bound on concentration. Pool share is not the same as hash control."
   },
   "limits": [
