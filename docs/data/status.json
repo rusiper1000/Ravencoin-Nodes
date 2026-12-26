@@ -1,26 +1,26 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T19:06:06.341315+00:00",
+  "generated_at": "2026-12-26T19:17:08.889301+00:00",
   "site": "https://rusiper1000.github.io/Ravencoin-Nodes/",
   "nodes": {
-    "reachable": 86,
+    "reachable": 87,
     "countries": 18
   },
   "patch": {
     "rules_version": 1,
-    "observed": 86,
-    "patched": 70,
+    "observed": 87,
+    "patched": 71,
     "partial": 0,
     "outdated": 16,
     "test": 0,
     "unknown": 0,
-    "patched_pct": 81.4,
+    "patched_pct": 81.6,
     "patched_means": "client version >= 4.8.0 (fixes the Aug 2026 KAWPOW header and asset-transfer overflow bugs)"
   },
   "chain": {
     "ok": true,
-    "as_of": "2026-12-26T19:06:07.554603+00:00",
-    "height": 4685640,
+    "as_of": "2026-12-26T19:17:10.078134+00:00",
+    "height": 4685650,
     "synced": true,
     "checkpoints_match": true,
     "invalid_branches": 0,
@@ -29,10 +29,10 @@
   },
   "mining": {
     "ok": true,
-    "as_of": "2026-12-26T19:06:14.661907+00:00",
+    "as_of": "2026-12-26T19:17:16.796948+00:00",
     "window_blocks": 1440,
-    "top1_share_pct": 52.71,
-    "top3_share_pct": 67.01,
+    "top1_share_pct": 52.78,
+    "top3_share_pct": 66.81,
     "nakamoto_coefficient_by_address": 1,
     "top1_over_50pct": true,
     "net_hashrate_ghs_24h_estimate": 393.5,
